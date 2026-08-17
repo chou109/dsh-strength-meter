@@ -1,6 +1,6 @@
-# ⚡ dsh-strength-meter — Model-Strength Quick Controller for DSH Web
+# ⚡ dsh-strength-meter — Model Usage Stats for DSH Web
 
-> **dsh-strength-meter**: a two-in-one plugin for the DeepSeek Harness Web UI — ① a **model-strength quick controller** right in the conversation input bar (Simple / Advanced modes, switchable anytime); ② **per-model token usage statistics** in Settings (metric cards, donut, heatmap, daily trend).
+> **dsh-strength-meter**: a model token-usage statistics plugin for the DeepSeek Harness Web UI — a full "Usage stats" page in Settings (metric cards, per-model donut, activity heatmap, daily trend). All data comes from your local session logs; nothing is uploaded.
 
 | Language | Link |
 | --- | --- |
@@ -20,7 +20,6 @@
   - [Architecture](#architecture)
   - [Debugging](#debugging)
   - [Operating / extending](#operating--extending)
-- [Project name & bilingual intro](#project-name--bilingual-intro)
 - [License](#license)
 
 ---
@@ -29,37 +28,50 @@
 
 ### What this plugin does
 
-Inspired by the Codex "⚡ strength controller" and "usage statistics" designs, dsh-strength-meter brings both into the DSH web UI:
+The plugin adds a full **"Usage stats" page** under Settings → Usage stats, presented in the following blocks:
 
-**1. Strength quick controller in the input bar** (right end of the composer tool row, left of the send button)
+**Block 1 — six metric cards** (overview at the top)
 
-> 📸 Screenshot slots: save your captures as `docs/screenshots/input-chip.png` and `docs/screenshots/strength-panel.png` and the placeholders below render automatically.
-
-| Simple mode (slider) | Advanced mode (panel) |
-| --- | --- |
-| ![Simple mode](docs/screenshots/input-chip.png) | ![Advanced mode](docs/screenshots/strength-panel.png) |
-
-- **Simple mode** — click the `⚡ 6.0 Sol · High` chip and a slider pops up: **drag to change the strength**. The 0–10 slider maps onto the current model's own reasoning levels (off / low / medium / high… as declared by the provider) and takes effect immediately (250 ms debounce).
-- **Advanced mode** — the panel turns into the three-row menu from the reference design:
-  - **Model**: pick a model from the provider-grouped catalog;
-  - **Effort**: fine-tune the reasoning level offered by the current model;
-  - **Speed**: Fast / Balanced / Deep presets, one click applies the matching effort.
-- **Switch modes anytime** — the `Simple | Advanced` segmented control at the top of the panel; your choice is remembered.
-- Don't want it? A master switch in Settings hides the chip entirely.
-
-**2. A dedicated "Usage stats" page in Settings** (Settings → Usage stats)
-
-- Header: **time-range switch** (Last 7 days / Last 30 days) + **Refresh** (forces a fresh recomputation, bypassing the cache);
-- Six metric cards: **tokens used / Sessions / Messages / Active days / Current streak / Top model** (with share %);
-- **Model usage** block: donut of total tokens plus per-model tokens and share (%);
-- **Activity heatmap**: a 15-week × 7-day matrix in GitHub-contribution style (cell shade scales against the highest-token day in history);
-- **Daily token trend**: a bar chart of tokens per day within the window.
-
-> 📸 Screenshot slot: save the page capture as `docs/screenshots/usage-stats.png`:
+> 📸 Screenshot slot: save the capture as `docs/screenshots/metrics.png` and it renders below automatically.
 >
-> ![Usage stats page](docs/screenshots/usage-stats.png)
+> ![Metric cards](docs/screenshots/metrics.png)
 
-Settings → Plugins → dsh-strength-meter keeps only a compact card (name + one-line description + master switch), matching the other plugin cards:
+- **Tokens used**: total token consumption in the selected range;
+- **Sessions**: sessions active in the range;
+- **Messages**: total messages in the range;
+- **Active days**: days with any activity in the range;
+- **Current streak**: consecutive active days up to today (GitHub-style);
+- **Top model**: the model that consumed the most tokens in the range, with its share (%).
+
+The header offers a **time-range switch** (Last 7 days / Last 30 days) and a **Refresh** button (forces a fresh recomputation, bypassing the cache).
+
+**Block 2 — Model usage** (per-model totals)
+
+> 📸 Screenshot slot: `docs/screenshots/model-usage.png`:
+>
+> ![Model usage](docs/screenshots/model-usage.png)
+
+- A **donut** of the total token consumption in the range;
+- A legend on the right: model name, tokens and share (%). Same-named models across providers are merged into one row.
+
+**Block 3 — Activity heatmap**
+
+> 📸 Screenshot slot: `docs/screenshots/heatmap.png`:
+>
+> ![Activity heatmap](docs/screenshots/heatmap.png)
+
+- A **15-week × 7-day** matrix in GitHub-contribution style;
+- Cell shade scales against the highest-token day in history: ≥75% darkest, ≥50% next, ≥25% mid, >0 light blue, no activity blank (legend "Less → More").
+
+**Block 4 — Daily token trend**
+
+> 📸 Screenshot slot: `docs/screenshots/trend.png`:
+>
+> ![Daily trend](docs/screenshots/trend.png)
+
+- A bar chart of tokens per day within the selected range (hover for the exact value), with auto-labeled date ticks.
+
+Also, **Settings → Plugins → dsh-strength-meter** shows a compact card (name + one-line description + master switch) consistent with the other plugin cards.
 
 > 📸 Screenshot slot: `docs/screenshots/plugin-card.png`:
 >
@@ -123,10 +135,9 @@ dsh web
 
 **Verify the install** (in order, after the restart):
 
-1. Open any conversation: the `⚡ 6.0 Sol · High` chip sits at the right end of the input bar (left of the send button);
-2. Settings → **Usage stats**: the full statistics page renders (six metric cards, donut, heatmap, trend);
-3. Settings → **Plugins**: the compact `⚡ Model usage` card appears;
-4. Browser DevTools → Network: `/plugins/dsh-strength-meter/client.js` and `/plugins/dsh-strength-meter/usage.json` both return 200.
+1. Settings → **Usage stats**: the navigation entry appears and the page renders (six metric cards, donut, heatmap, trend);
+2. Settings → **Plugins**: the compact `⚡ Model usage` card appears;
+3. Browser DevTools → Network: `/plugins/dsh-strength-meter/client.js` and `/plugins/dsh-strength-meter/usage.json` both return 200.
 
 If any check fails, see the "[If you are an AI, read this](#if-you-are-an-ai-read-this)" debugging table, or send the screenshot to the AI that deploys it for you.
 
@@ -184,36 +195,35 @@ One cordis plugin, two faces:
 ```
 dsh-strength-meter/
 ├── lib/index.js      # Host face (Node): usage aggregation + web route
-├── lib/fold.js       # Pure fold (unit-testable): event log → per-model tokens
+├── lib/fold.js       # Pure fold (unit-testable): event log → per-model / per-day stats
 ├── lib/client.js     # Client face (browser), pre-built, committed to the repo
 ├── src/client/*.tsx  # Client sources (esbuild build, see scripts/build.mjs)
 ├── scripts/build.mjs # Self-contained build: esbuild(cjs) + __ModuleLoader__ wrapper
 ├── install.ps1 / install.sh
-└── tests/            # fold unit tests + bundle smoke test
+└── tests/            # fold unit tests + host/bundle smoke tests
 ```
 
 **Host face (`lib/index.js`)**
 
-- Depends on `webServer`; registers an **exact** route `/plugins/dsh-strength-meter/usage.json` (exact routes win over client-modules' `/plugins` prefix route, so no conflict).
+- Depends on `webServer` + `sessions` (declared in the entry `inject` list, the platform convention); registers an **exact** route `/plugins/dsh-strength-meter/usage.json` (exact routes win over client-modules' `/plugins` prefix route, so no conflict).
 - Data sources, best-effort:
-  - `ctx.sessionPersistence` (full history): `listSnapshots()` yields a rev per log → cold sessions are cached by rev, only changed logs are re-folded;
+  - `ctx.sessionPersistence` (full history, optional): `listSnapshots()` returns `{ header, revision }` (the id lives on `header.id`) → cold sessions are cached by `revision`, only changed logs are re-folded;
   - `ctx.sessions` (fallback): live sessions only.
 - Fold rules (`lib/fold.js`, aligned with token-meter semantics):
   - `request/header` `data.header.config.{provider,model}` decides billing for subsequent samples (recorded at sample time, positionally correct);
   - usage samples: `assistant/chunk` with `chunk.type === "usage"`, or the `usage` field of `assistant/message`; a message sample for the same `(turn, step)` **replaces** the chunk sample;
-  - sum = input + cacheRead + cacheWrite + output.
-- 15 s TTL cache; `?force=1` bypasses it.
+  - sum = input + cacheRead + cacheWrite + output; aggregated per model and per day (local timezone).
+- Query params: `days=7|30` scopes totals at the **sample level** (old data never leaks into the window); `force=1` bypasses the 15 s TTL cache.
+- Metrics: tokens / sessions / messages / activeDays / streak (full history) / topModel (with share %) / byDay[] / heatmap[] (15 weeks × 7 days, shade scaled against the peak token day).
+- The payload carries a `debug` block (live/persisted counts and errors) for diagnostics.
 
 **Client face (`src/client/`)**
 
-- Entry `inject: ['slots','locale','sessions']`; slot registrations are nested inside `ctx.inject(['modelDirectories'], …)` (the per-session model directory service from `ui-model-selection`; no own catalog).
-- Registered slots:
-  - `conversation.input.right` (session scope, list) → `StrengthChip`: `⚡ {sol} Sol · {label}` chip that opens the self-contained `StrengthPanel` (absolute-positioned above the chip, same interaction pattern as the platform's ModelSelect);
+- Entry `inject: ['slots','locale','sessions']`, two slot registrations:
   - `settings.plugin.item` (root scope) → `UsageCard`: compact plugin card with the master switch;
-  - `settings.section` (root scope) → `StatsSection`: the full "Usage stats" page (metrics, donut, heatmap, trend).
-- State: module-level `createSnapshotStore` (`prefsStore` persisted to localStorage `dsh-strength-meter.prefs.v1`; `panelStore` tracks which session's panel is open).
-- Model/effort data all comes from the directory snapshot: `groups[].models[].reasoning.efforts` (provider-declared levels) and `current`. Strength 0–10 → `efforts[round(strength/10*(n-1))]`, submitted via `directory.select({provider, model, reasoningEffort})` (250 ms debounce).
-- Speed presets: Fast = lowest level, Balanced = omit (follow model default), Deep = highest level.
+  - `settings.section` (root scope) → `StatsSection`: the full "Usage stats" page (metrics, donut, heatmap, trend), nav label from the `nav.stats` key.
+- State: module-level `createSnapshotStore` (`prefsStore` persisted to localStorage `dsh-strength-meter.prefs.v1`, master switch only).
+- Same-named models across providers are merged into one row before rendering; shares are recomputed.
 
 **Bundle contract** (mandatory, or the page boot fails)
 
@@ -223,60 +233,45 @@ window.__ModuleLoader__.load({ id: "dsh-strength-meter", factory: (require) => {
 
 - The artifact must be **pre-built** (the repo ships `lib/client.js`; installs never build);
 - Externals are limited to `react`, `react/jsx-runtime` and `@deepseek-ai/*` (resolved by the ModuleLoader's seed/static/factory tables); never bundle platform code;
-- `package.json` needs `exports["./client"]` and the `dsh.client` declaration (copy from this repo's `package.json`).
+- `package.json` needs `exports["./client"]` and the `dsh.client` declaration (copy from this repo's `package.json`);
+- The bundle's ModuleLoader id is read from `package.json`'s `name` by the build script, so renames cannot desync it.
 
 ### Debugging
 
 | Symptom | Check |
 | --- | --- |
-| No `⚡` chip on the page | Inspect `window.__DSH_BOOT__` — if `dsh-strength-meter` is absent: not restarted, or not registered in `cordis.patch.yml`. If present: look at Network for `/plugins/dsh-strength-meter/client.js` (should be 200). |
-| Chip shows, panel empty / levels greyed | The current model has no `reasoning` metadata (provider declares none), or the `session.models` directory failed to load (see the RPC in Network). |
-| `usage.json` 404 | Host face didn't start: check the dsh log for errors around `dsh-strength-meter: usage route`; confirm `webServer` exists (it always does in the web profile). |
-| Strength changes don't stick | Watch the `session.selectModel` RPC: is it sent with the right `reasoningEffort`? When `adapterDefaults.reasoningEffort === true`, the provider ignores explicit effort (platform behavior, not a bug). |
+| No "Usage stats" entry in Settings | Inspect `window.__DSH_BOOT__` — if `dsh-strength-meter` is absent: not restarted, or not registered in `cordis.patch.yml`. If present: look at Network for `/plugins/dsh-strength-meter/client.js` (should be 200). |
+| Page blank / all metrics zero | Read the `debug` block of `usage.json`: are `live`/`persisted` zero? What's in `errors`? If `sessions:0`, the host is probably running pre-fix code (old payloads lack the new fields). |
+| `usage.json` 404 | Host face didn't start: check the dsh log for errors around `dsh-strength-meter: usage route`; confirm `webServer`/`sessions` exist (they always do in the web profile). |
+| Heatmap fully blank | Confirm `usage.json`'s `heatmap` array is non-empty with some nonzero `level`s; hard-refresh the page (Ctrl+Shift+R) to load the new bundle. |
 | White screen after editing the bundle | Rebuilt `lib/client.js` yourself? Run `pnpm install` then `node scripts/build.mjs`, or restore the committed artifact. |
 
 **Rebuilding the client (after touching `src/client`)**
 
 ```bash
 cd dsh-strength-meter
-pnpm install        # first time only
+pnpm install        # first time only (renames/moves can break pnpm junctions — reinstall once)
 node scripts/build.mjs
 # writes lib/client.js (+ source map, handy for browser debugging)
 ```
 
-Changing a *registered* plugin's bundle does **not** need a restart — a page refresh suffices (client-modules re-injects by content hash). If a `pnpm run dev:web` watcher is running on this machine, updates are hot.
+Changing a *registered* plugin's bundle does **not** need a restart — a page refresh suffices (client-modules re-injects by content hash). If a `pnpm run dev:web` watcher is running on this machine, updates are hot. **Host-side (`lib/`) changes do require a dsh web restart.**
 
 **Tests**
 
 ```bash
-node tests/fold.test.mjs      # fold/aggregate unit tests (zero deps)
-node tests/bundle.smoke.mjs   # bundle-contract smoke test (mocks __ModuleLoader__)
+node tests/fold.test.mjs      # fold / window / heatmap unit tests (zero deps)
+node tests/host.smoke.mjs     # route + usage.json smoke
+node tests/bundle.smoke.mjs   # bundle-contract smoke (mocks __ModuleLoader__)
 ```
 
 ### Operating / extending
 
 - **Copy**: `src/client/locales.ts` (Chinese is the key-set source of truth; `en` must match the key set).
-- **Slider mapping**: `effortIdAtStrength` in `src/client/model.ts`.
+- **New stat dimensions**: extend the fold in `lib/fold.js` (event types come from the `dsh-session` log vocabulary), then render in `StatsSection`; keep the verification field list in this README in sync.
+- **Heatmap bucketing**: `levelOf` in `lib/fold.js` (currently 4 token-relative buckets against the historical peak day).
 - **New slots**: add another `ctx.slots.inject(...)` registration in `src/client/index.ts`; component props are `{ t, ...injectedFace }`.
-- **New stat dimensions**: extend the fold in `lib/fold.js` (event types come from the `dsh-session` log vocabulary), then render in `UsageCard`.
-- **Pin an effort per model**: set `reasoningEffort` in the model config in `settings.yaml` (platform capability, unrelated to dsh-strength-meter).
-
----
-
-## Project name & bilingual intro
-
-**Why "dsh-strength-meter"?** The `dsh-` prefix follows the DSH plugin ecosystem convention (dsh-archives, dsh-msgrail) — one glance says "a DSH plugin"; *strength* — the input-bar chip controls reasoning strength; *meter* — the Settings page measures token usage. See the name, know the plugin.
-
-**One-liner (EN + ZH combined ≤ 200 characters)**
-
-> ⚡ dsh-strength-meter: model-strength controller for DSH Web — drag to tune reasoning, simple/advanced modes, per-model token stats in Settings.
-> ⚡ 强度表：DSH 模型强度控制器，拖动即调推理强度，简单/高级双模式，设置页统计模型 token 用量。
-
-**Standard intro (EN + ZH combined ≤ 350 characters)**
-
-> dsh-strength-meter: a DSH plugin. The ⚡ chip tunes reasoning — Simple: drag; Advanced: model/effort/speed, anytime. Settings shows per-model token usage (donut, heatmap, trend), local logs. One command, restart.
->
-> 强度表是 DSH Web 开源插件：输入框 ⚡ 芯片调推理强度，简单模式拖滑块即用，高级模式换模型、调强度、套速度预设，随时切换；设置页按模型统计 token 用量（环形图、热力图、趋势），数据仅来自本地日志。一条命令安装，重启即用。
+- **No uploads**: aggregation happens only on this machine (the Host face reads `~/.dsh/sessions`).
 
 ## License
 

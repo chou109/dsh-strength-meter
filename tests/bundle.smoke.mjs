@@ -70,24 +70,11 @@ if (!Array.isArray(exports.inject)) throw new Error('entry does not export injec
 
 // ---- drive apply() and assert slot registrations ------------------------------
 const registered = []
-const modelDirectories = {
-  directoryFor: () => ({
-    available: () => true,
-    load: async () => {},
-    select: async () => {},
-    subscribe: () => () => {},
-    getSnapshot: () => ({ current: { provider: 'opencodego', model: 'deepseek-v4-flash' }, routable: true, groups: [], failures: [], status: 'ready', error: null }),
-  }),
-}
 const ctx = {
   effect: (fn) => { const dispose = fn(); if (typeof dispose === 'function') dispose() },
   locale: {
     register: (ns, dict) => { if (!dict.zh || !dict.en) throw new Error('locale dictionaries missing') },
     bind: () => () => '',
-  },
-  inject: (names, cb) => {
-    if (!names.includes('modelDirectories')) throw new Error('expected modelDirectories injection')
-    cb({ modelDirectories })
   },
   slots: {
     inject: (name, cb) => { registered.push(name); cb() },
@@ -96,7 +83,7 @@ const ctx = {
 }
 exports.apply(ctx)
 
-const expected = new Set(['conversation.input.right', 'settings.plugin.item', 'settings.section'])
+const expected = new Set(['settings.plugin.item', 'settings.section'])
 for (const name of expected) {
   if (!registered.includes(name)) throw new Error(`slot "${name}" was not registered (got: ${registered.join(', ')})`)
 }
