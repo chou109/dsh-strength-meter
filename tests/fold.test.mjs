@@ -135,11 +135,18 @@ assert.equal(dayKeyOf(NOW - DAY), '2026-08-16')
   const hm = heatmapOf(byDay, NOW)
   const lastWeek = hm[14]
   assert.equal(lastWeek.days[6].day, '2026-08-17')
-  assert.equal(lastWeek.days[6].level, 4)
-  assert.equal(lastWeek.days[5].level, 2)
+  assert.equal(lastWeek.days[6].level, 1) // 1/500 tokens -> level 1, even with 12 messages
+  assert.equal(lastWeek.days[5].level, 1)
   assert.equal(lastWeek.days[4].level, 1)
   assert.equal(lastWeek.days[3].level, 0)
-  assert.equal(lastWeek.days[2].level, 1) // tokens only
+  assert.equal(lastWeek.days[2].level, 4) // the 500-token peak day
+}
+
+// a day with messages but no provider usage still shows as level 1 ---------
+{
+  const byDay = new Map([['2026-08-17', { tokens: 0, messages: 5 }]])
+  const hm = heatmapOf(byDay, NOW)
+  assert.equal(hm[14].days[6].level, 1)
 }
 
 // garbage events never throw --------------------------------------------------
