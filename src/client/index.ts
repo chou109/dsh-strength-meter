@@ -1,5 +1,5 @@
 /**
- * StrengthMeter client plugin body: registers
+ * DshStrengthMeter client plugin body: registers
  * - `conversation.input.right` — the ⚡ strength chip (simple slider / advanced
  *   model·effort·speed panel, switchable at any time),
  * - `settings.plugin.item` — the model-usage card (master toggle + per-model
@@ -35,23 +35,23 @@ function resolveDirectory(ctx: ClientContext, sessionId: string): ModelDirectory
 }
 
 export function apply(ctx: ClientContext): void {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'strength-meter: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-strength-meter: dictionaries')
   const t = ctx.locale.bind(NS)
 
   ctx.effect(() => {
     const style = document.createElement('style')
-    style.dataset.plugin = 'strength-meter'
-    style.dataset.pluginCss = 'strength-meter/all'
+    style.dataset.plugin = 'dsh-strength-meter'
+    style.dataset.pluginCss = 'dsh-strength-meter/all'
     style.textContent = smStyles
     document.head.appendChild(style)
     return () => { style.remove() }
-  }, 'strength-meter: styles')
+  }, 'dsh-strength-meter: styles')
 
   // Input-bar chip. The injected face hands the component a lazy directory
   // resolver plus the session identity; both surfaces stay independent.
   ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
     name: 'conversation.input.right',
-    id: 'strength-meter',
+    id: 'dsh-strength-meter',
     order: 95,
     locale: NS,
     inject: (sessionId): StrengthChipInjected => ({
@@ -63,7 +63,7 @@ export function apply(ctx: ClientContext): void {
   // Settings → Plugins: the compact plugin card (master toggle only).
   ctx.slots.inject('settings.plugin.item', () => ctx.slots.register({
     name: 'settings.plugin.item',
-    id: 'strength-meter',
+    id: 'dsh-strength-meter',
     order: 5,
     locale: NS,
     inject: () => ({}),
@@ -73,7 +73,7 @@ export function apply(ctx: ClientContext): void {
   // heatmap, daily trend), registered as its own navigation section.
   ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section',
-    id: 'strength-meter',
+    id: 'dsh-strength-meter',
     order: 20,
     label: () => t('nav.stats'),
     locale: NS,
@@ -81,5 +81,5 @@ export function apply(ctx: ClientContext): void {
   }, StatsSection))
 
   // A panel left open dies with its session switch.
-  ctx.effect(() => () => { panelStore.set({ open: false, sessionId: null }) }, 'strength-meter: panel cleanup')
+  ctx.effect(() => () => { panelStore.set({ open: false, sessionId: null }) }, 'dsh-strength-meter: panel cleanup')
 }

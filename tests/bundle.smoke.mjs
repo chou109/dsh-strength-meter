@@ -1,5 +1,5 @@
 /**
- * StrengthMeter bundle smoke test — executes the built `lib/client.js` in a sandbox
+ * DshStrengthMeter bundle smoke test — executes the built `lib/client.js` in a sandbox
  * that mimics the DSH web shell (window.__ModuleLoader__ + document +
  * localStorage + stub platform modules), then drives the entry's
  * `inject`/`apply` and asserts the three slot registrations happen.
@@ -100,4 +100,4 @@ const expected = new Set(['conversation.input.right', 'settings.plugin.item', 's
 for (const name of expected) {
   if (!registered.includes(name)) throw new Error(`slot "${name}" was not registered (got: ${registered.join(', ')})`)
 }
-console.log(`[strength-meter] bundle smoke test passed — slot registrations: ${registered.join(', ')}`)
+console.log(`[dsh-strength-meter] bundle smoke test passed — slot registrations: ${registered.join(', ')}`)

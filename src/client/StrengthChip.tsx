@@ -70,9 +70,9 @@ export function StrengthChip({ sessionId, directory, t }: StrengthChipProps) {
         onClick={toggle}
       >
         <BoltGlyph size={14} />
-        <span className="strength-meter-chip-sol">{prefs.strength.toFixed(1)} Sol</span>
-        <span className="strength-meter-chip-label">{modelLabel}</span>
-        <IconChevronDownOutline14 className={`strength-meter-chip-chev${open ? ' open' : ''}`} />
+        <span className="dsh-strength-meter-chip-sol">{prefs.strength.toFixed(1)} Sol</span>
+        <span className="dsh-strength-meter-chip-label">{modelLabel}</span>
+        <IconChevronDownOutline14 className={`dsh-strength-meter-chip-chev${open ? ' open' : ''}`} />
       </button>
       {open && (
         <StrengthPanel

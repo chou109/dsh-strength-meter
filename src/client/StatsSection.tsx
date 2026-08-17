@@ -8,7 +8,7 @@
  * - activity heatmap: 15 weeks × 7 days
  * - daily token trend: bar chart over the selected window
  *
- * Data comes from `/plugins/strength-meter/usage.json?days=<7|30>`.
+ * Data comes from `/plugins/dsh-strength-meter/usage.json?days=<7|30>`.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IconRefreshOutline16 } from '@deepseek-ai/dsh-client-ui-primitives'
@@ -72,7 +72,7 @@ export function StatsSection({ t }: StatsSectionProps) {
     if (force) setRefreshing(true)
     else setStatus('loading')
     try {
-      const res = await fetch(`/plugins/strength-meter/usage.json?days=${windowDays}${force ? '&force=1' : ''}`)
+      const res = await fetch(`/plugins/dsh-strength-meter/usage.json?days=${windowDays}${force ? '&force=1' : ''}`)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const json = (await res.json()) as UsageData
       if (mySeq !== seq.current) return

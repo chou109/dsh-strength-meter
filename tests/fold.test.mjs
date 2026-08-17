@@ -1,5 +1,5 @@
 /**
- * StrengthMeter fold unit tests — run with `node tests/fold.test.mjs`.
+ * DshStrengthMeter fold unit tests — run with `node tests/fold.test.mjs`.
  */
 import { strict as assert } from 'node:assert'
 import { foldSession, aggregate, sampleTokens, dayKeyOf, heatmapOf } from '../lib/fold.js'
@@ -156,4 +156,4 @@ assert.equal(dayKeyOf(NOW - DAY), '2026-08-16')
   assert.equal(r.byModel.size, 0)
 }
 
-console.log('[strength-meter] fold tests passed')
+console.log('[dsh-strength-meter] fold tests passed')

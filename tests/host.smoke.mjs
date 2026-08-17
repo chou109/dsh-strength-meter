@@ -1,5 +1,5 @@
 /**
- * StrengthMeter host-face smoke test — imports the built `lib/index.js`, drives
+ * DshStrengthMeter host-face smoke test — imports the built `lib/index.js`, drives
  * `apply` with a fake cordis context, and asserts the usage route registers.
  *
  * Run with: `node tests/host.smoke.mjs`.
@@ -10,7 +10,7 @@ import { strict as assert } from 'node:assert'
 const require = createRequire(import.meta.url)
 const { apply, inject, name } = require('../lib/index.js')
 
-assert.equal(name, 'strength-meter')
+assert.equal(name, 'dsh-strength-meter')
 assert.ok(Array.isArray(inject) && inject.includes('webServer') && inject.includes('sessions'))
 
 let route = null
@@ -26,7 +26,7 @@ apply(ctx)
 
 assert.ok(route !== null, 'expected a webServer route registration')
 assert.equal(route.kind, 'exact')
-assert.equal(route.path, '/plugins/strength-meter/usage.json')
+assert.equal(route.path, '/plugins/dsh-strength-meter/usage.json')
 assert.equal(typeof route.handler, 'function')
 
 // Drive the handler with a fake response + a fake live session log.
@@ -45,7 +45,7 @@ const res = {
   writeHead: (s) => { status = s },
   end: (b) => { body = b },
 }
-await route.handler({ url: '/plugins/strength-meter/usage.json?force=1' }, res)
+await route.handler({ url: '/plugins/dsh-strength-meter/usage.json?force=1' }, res)
 
 assert.equal(status, 200)
 const parsed = JSON.parse(body)
@@ -60,10 +60,10 @@ assert.equal(parsed.days, 'all')
 assert.ok(Array.isArray(parsed.debug.errors))
 
 // The windowed variant scopes the totals but keeps the heatmap full-history.
-await route.handler({ url: '/plugins/strength-meter/usage.json?force=1&days=30' }, res)
+await route.handler({ url: '/plugins/dsh-strength-meter/usage.json?force=1&days=30' }, res)
 const windowed = JSON.parse(body)
 assert.equal(windowed.days, '30')
 assert.equal(windowed.heatmap.length, 15)
 assert.equal(windowed.total, 120)
 
-console.log('[strength-meter] host smoke test passed — route registered and usage.json computed')
+console.log('[dsh-strength-meter] host smoke test passed — route registered and usage.json computed')

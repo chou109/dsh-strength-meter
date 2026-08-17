@@ -1,5 +1,5 @@
 /**
- * StrengthMeter client build — self-contained, no monorepo preset required.
+ * DshStrengthMeter client build — self-contained, no monorepo preset required.
  *
  * Bundles `src/client/index.ts` with esbuild (cjs format, external
  * `react`/`react/jsx-runtime` and every `@deepseek-ai/*` module), then wraps
@@ -66,4 +66,4 @@ if (!text.includes('window.__ModuleLoader__.load')) throw new Error('build artif
 if (!text.includes('return module.exports')) throw new Error('build artifact missing the module.exports return')
 if (!text.includes('module.exports = __toCommonJS(')) throw new Error('build artifact missing the exports assignment')
 if (!/apply:\s*\(\)\s*=>\s*apply/.test(text)) throw new Error('build artifact missing the apply export')
-console.log(`[strength-meter] wrote ${outFile} (${(text.length / 1024).toFixed(1)} KiB)` + (map ? ` + map (${(map.length / 1024).toFixed(1)} KiB)` : ''))
+console.log(`[dsh-strength-meter] wrote ${outFile} (${(text.length / 1024).toFixed(1)} KiB)` + (map ? ` + map (${(map.length / 1024).toFixed(1)} KiB)` : ''))

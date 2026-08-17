@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# StrengthMeter installer (macOS / Linux / WSL) - no npm, no build required.
+# DshStrengthMeter installer (macOS / Linux / WSL) - no npm, no build required.
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/<you>/strength-meter/main/install.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/<you>/dsh-strength-meter/main/install.sh)
 #
 # or, from a local checkout:
-#   bash install.sh --source /path/to/strength-meter
+#   bash install.sh --source /path/to/dsh-strength-meter
 #
 # It does three things:
 #   1. get the source (git clone, or zip download when git is missing)
 #   2. symlink it into the profile's node_modules
-#   3. register strength-meter in cordis.patch.yml (idempotent - safe to re-run)
+#   3. register dsh-strength-meter in cordis.patch.yml (idempotent - safe to re-run)
 #
 # Usage: install.sh [--source URL|path] [--version vX.Y.Z|main|latest]
 #                   [--dsh-home DIR] [--profile NAME]
 
 set -euo pipefail
 
-SOURCE="https://github.com/<you>/strength-meter"
+SOURCE="https://github.com/<you>/dsh-strength-meter"
 VERSION="latest"
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
 PROFILE="web"
@@ -31,7 +31,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-PLUGIN="strength-meter"
+PLUGIN="dsh-strength-meter"
 NODE_MODULES="$DSH_HOME/profiles/node_modules"
 LINK_PATH="$NODE_MODULES/$PLUGIN"
 PATCH_FILE="$DSH_HOME/profiles/$PROFILE/cordis.patch.yml"
@@ -55,12 +55,12 @@ case "$SOURCE" in
       rm -rf "$CLONE_DIR"
       git clone --depth 1 --branch "$REF" "$REPO_URL" "$CLONE_DIR"
     else
-      ZIP="$PLUGINS_DIR/strength-meter-plugin.zip"
+      ZIP="$PLUGINS_DIR/dsh-strength-meter-plugin.zip"
       curl -fsSL -o "$ZIP" "$REPO_URL/archive/refs/heads/$REF.tar.gz"
-      rm -rf "$PLUGINS_DIR/strength-meter-plugin-extract" "$CLONE_DIR"
-      mkdir -p "$PLUGINS_DIR/strength-meter-plugin-extract"
-      tar -xzf "$ZIP" -C "$PLUGINS_DIR/strength-meter-plugin-extract"
-      mv "$PLUGINS_DIR/strength-meter-plugin-extract"/*/ "$CLONE_DIR"
+      rm -rf "$PLUGINS_DIR/dsh-strength-meter-plugin-extract" "$CLONE_DIR"
+      mkdir -p "$PLUGINS_DIR/dsh-strength-meter-plugin-extract"
+      tar -xzf "$ZIP" -C "$PLUGINS_DIR/dsh-strength-meter-plugin-extract"
+      mv "$PLUGINS_DIR/dsh-strength-meter-plugin-extract"/*/ "$CLONE_DIR"
       rm -f "$ZIP"
     fi
     SRC="$CLONE_DIR"
@@ -79,8 +79,8 @@ mkdir -p "$NODE_MODULES"
 ln -s "$SRC" "$LINK_PATH"
 
 echo "[3/3] Registering in $PATCH_FILE"
-ENTRY=$'- insert:\n    - id: strength-meter\n      name: \'strength-meter\''
-if [ -f "$PATCH_FILE" ] && grep -qE '^[[:space:]]*-[[:space:]]+id:[[:space:]]*strength-meter[[:space:]]*$' "$PATCH_FILE"; then
+ENTRY=$'- insert:\n    - id: dsh-strength-meter\n      name: \'dsh-strength-meter\''
+if [ -f "$PATCH_FILE" ] && grep -qE '^[[:space:]]*-[[:space:]]+id:[[:space:]]*dsh-strength-meter[[:space:]]*$' "$PATCH_FILE"; then
   echo "  already registered, skip."
 else
   mkdir -p "$(dirname "$PATCH_FILE")"

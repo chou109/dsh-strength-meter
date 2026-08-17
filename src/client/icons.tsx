@@ -1,5 +1,5 @@
 /**
- * StrengthMeter inline icons (no icon-library dependency).
+ * DshStrengthMeter inline icons (no icon-library dependency).
  */
 export function BoltGlyph({ size = 14, className = 'sm-bolt' }: { size?: number; className?: string }) {
   return (

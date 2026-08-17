@@ -1,12 +1,12 @@
-# StrengthMeter installer (Windows) - no npm, no build, no account required.
+# DshStrengthMeter installer (Windows) - no npm, no build, no account required.
 #
 # One command (from any directory):
-#   powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/<you>/strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
+#   powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/<you>/dsh-strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
 #
 # It does three things:
 #   1. get the source (git clone, or plain zip download when git is missing)
 #   2. create a junction in the profile's node_modules
-#   3. register strength-meter in cordis.patch.yml (idempotent - safe to re-run)
+#   3. register dsh-strength-meter in cordis.patch.yml (idempotent - safe to re-run)
 #
 # Options:
 #   -Source   repo URL or a local path (default: this repo on GitHub)
@@ -18,7 +18,7 @@
 # afterwards; if the plugin does not appear, restart the dsh web process.
 
 param(
-    [string]$Source = 'https://github.com/<you>/strength-meter',
+    [string]$Source = 'https://github.com/<you>/dsh-strength-meter',
     [string]$Version = 'latest',
     [string]$DshHome = $env:DSH_HOME,
     [string]$Profile = 'web'
@@ -30,7 +30,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $DshHome) { $DshHome = Join-Path $env:USERPROFILE '.dsh' }
 if (-not (Test-Path $DshHome)) { throw "DSH home not found: $DshHome (override with -DshHome)" }
 
-$plugin      = 'strength-meter'
+$plugin      = 'dsh-strength-meter'
 $nodeModules = Join-Path $DshHome 'profiles\node_modules'
 $linkPath    = Join-Path $nodeModules $plugin
 $patchFile   = Join-Path $DshHome "profiles\$Profile\cordis.patch.yml"
@@ -65,8 +65,8 @@ if ($isRemote) {
 
     $refKind  = if ($isTag) { 'tags' } else { 'heads' }
     $zipUrl   = "$repoUrl/archive/refs/$refKind/$ref.zip"
-    $zipFile  = Join-Path $pluginsDir 'strength-meter-plugin.zip'
-    $extractDir = Join-Path $pluginsDir 'strength-meter-plugin-extract'
+    $zipFile  = Join-Path $pluginsDir 'dsh-strength-meter-plugin.zip'
+    $extractDir = Join-Path $pluginsDir 'dsh-strength-meter-plugin-extract'
     New-Item -ItemType Directory -Force -Path $pluginsDir | Out-Null
 
     $gotSource = $false
@@ -119,14 +119,14 @@ if (-not (Test-Path $linkPath)) { throw 'junction creation failed' }
 Write-Host "[3/3] Registering in $patchFile" -ForegroundColor Cyan
 $entryText = @'
 - insert:
-    - id: strength-meter
-      name: 'strength-meter'
+    - id: dsh-strength-meter
+      name: 'dsh-strength-meter'
 '@
 if (-not (Test-Path $patchFile)) {
     Set-Content -Path $patchFile -Value ($entryText + "`n") -Encoding UTF8
 } else {
     $content = Get-Content $patchFile -Raw
-    if ($content -match '(?m)^\s*-\s+id:\s*strength-meter\s*$') {
+    if ($content -match '(?m)^\s*-\s+id:\s*dsh-strength-meter\s*$') {
         Write-Host '  already registered, skip.' -ForegroundColor DarkGray
     } else {
         $base = ($content -replace '(?s)\[\s*\]\s*$', '').TrimEnd()

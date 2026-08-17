@@ -1,5 +1,5 @@
 /**
- * StrengthMeter client state: module-level snapshot stores plus the injected stylesheet.
+ * DshStrengthMeter client state: module-level snapshot stores plus the injected stylesheet.
  *
  * - `prefsStore` — durable user preferences (localStorage mirror): master
  *   enable, simple/advanced mode, simple-mode strength (0..10), speed preset.
@@ -7,12 +7,12 @@
  */
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-runtime/client'
 
-export type StrengthMeterMode = 'simple' | 'advanced'
+export type DshStrengthMeterMode = 'simple' | 'advanced'
 export type SpeedPreset = 'fast' | 'balanced' | 'deep'
 
 export interface SmPrefs {
   enabled: boolean
-  mode: StrengthMeterMode
+  mode: DshStrengthMeterMode
   strength: number // 0..10 slider position in simple mode
   speed: SpeedPreset
 }
@@ -22,7 +22,7 @@ export interface PanelState {
   sessionId: string | null
 }
 
-const PREFS_KEY = 'strength-meter.prefs.v1'
+const PREFS_KEY = 'dsh-strength-meter.prefs.v1'
 
 function defaultPrefs(): SmPrefs {
   return { enabled: true, mode: 'simple', strength: 6, speed: 'balanced' }
@@ -59,7 +59,7 @@ export function persistPrefs(next: SmPrefs): void {
 export const panelStore = createSnapshotStore<PanelState>({ open: false, sessionId: null })
 
 /**
- * StrengthMeter stylesheet. Uses the DSH design tokens (`--dsw-*`) so the panel and
+ * DshStrengthMeter stylesheet. Uses the DSH design tokens (`--dsw-*`) so the panel and
  * card follow the active theme (light / dark / Aqua). Kept as one injected
  * <style> block — no build-time CSS tooling required.
  */

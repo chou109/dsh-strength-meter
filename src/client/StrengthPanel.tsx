@@ -159,13 +159,13 @@ export function StrengthPanel({ sessionId, directory, t }: StrengthPanelProps) {
   const busy = status === 'loading' || status === 'selecting'
 
   return (
-    <div ref={rootRef} className="strength-meter-panel" role="dialog" aria-label={t('panel.title')}>
-      <div className="strength-meter-panel-head">
-        <div className="strength-meter-panel-title">
+    <div ref={rootRef} className="dsh-strength-meter-panel" role="dialog" aria-label={t('panel.title')}>
+      <div className="dsh-strength-meter-panel-head">
+        <div className="dsh-strength-meter-panel-title">
           <BoltGlyph size={16} />
           {t('panel.title')}
         </div>
-        <div className="strength-meter-seg" role="group" aria-label="mode">
+        <div className="dsh-strength-meter-seg" role="group" aria-label="mode">
           <button type="button" aria-pressed={prefs.mode === 'simple'} onClick={() => setPrefs({ mode: 'simple' })}>
             {t('panel.modeSimple')}
           </button>
@@ -173,27 +173,27 @@ export function StrengthPanel({ sessionId, directory, t }: StrengthPanelProps) {
             {t('panel.modeAdvanced')}
           </button>
         </div>
-        <button type="button" className="strength-meter-close" aria-label={t('panel.close')} onClick={closePanel}>
+        <button type="button" className="dsh-strength-meter-close" aria-label={t('panel.close')} onClick={closePanel}>
           <IconCloseOutline16 />
         </button>
       </div>
 
-      <div className="strength-meter-body">
+      <div className="dsh-strength-meter-body">
         {error !== null && (
-          <div className="strength-meter-card-error">{t('panel.error', { message: error })}</div>
+          <div className="dsh-strength-meter-card-error">{t('panel.error', { message: error })}</div>
         )}
 
         {prefs.mode === 'simple' ? (
-          <div className="strength-meter-slider-row">
-            <div className="strength-meter-slider-meta">
-              <span className="strength-meter-slider-value">
+          <div className="dsh-strength-meter-slider-row">
+            <div className="dsh-strength-meter-slider-meta">
+              <span className="dsh-strength-meter-slider-value">
                 {busy ? t('panel.loading') : `${sol} Sol`}
               </span>
-              <span className="strength-meter-slider-label">{sliderLabel}</span>
+              <span className="dsh-strength-meter-slider-label">{sliderLabel}</span>
             </div>
             <input
               type="range"
-              className="strength-meter-slider"
+              className="dsh-strength-meter-slider"
               min={0}
               max={10}
               step={0.5}
@@ -202,34 +202,34 @@ export function StrengthPanel({ sessionId, directory, t }: StrengthPanelProps) {
               aria-label={t('effort.label')}
               onChange={(e) => onSliderChange(Number(e.target.value))}
             />
-            <div className="strength-meter-hint">
+            <div className="dsh-strength-meter-hint">
               {sliderDisabled ? t('noEffort') : t('mode.simple.desc')}
             </div>
           </div>
         ) : (
           <>
-            <div className="strength-meter-rows">
-              <button type="button" className="strength-meter-row" onClick={() => setPane('model')}>
-                <span className="strength-meter-row-label">{t('model.label')}</span>
-                <span className="strength-meter-row-value">{model?.name ?? t('chip.selectModel')}</span>
-                <IconChevronDownOutline14 className="strength-meter-row-chev" />
+            <div className="dsh-strength-meter-rows">
+              <button type="button" className="dsh-strength-meter-row" onClick={() => setPane('model')}>
+                <span className="dsh-strength-meter-row-label">{t('model.label')}</span>
+                <span className="dsh-strength-meter-row-value">{model?.name ?? t('chip.selectModel')}</span>
+                <IconChevronDownOutline14 className="dsh-strength-meter-row-chev" />
               </button>
               {reasoning !== undefined && (
-                <button type="button" className="strength-meter-row" onClick={() => setPane('effort')}>
-                  <span className="strength-meter-row-label">{t('effort.label')}</span>
-                  <span className="strength-meter-row-value">{effortText}</span>
-                  <IconChevronDownOutline14 className="strength-meter-row-chev" />
+                <button type="button" className="dsh-strength-meter-row" onClick={() => setPane('effort')}>
+                  <span className="dsh-strength-meter-row-label">{t('effort.label')}</span>
+                  <span className="dsh-strength-meter-row-value">{effortText}</span>
+                  <IconChevronDownOutline14 className="dsh-strength-meter-row-chev" />
                 </button>
               )}
               {reasoning !== undefined && (
-                <button type="button" className="strength-meter-row" onClick={() => setPane('speed')}>
-                  <span className="strength-meter-row-label">{t('speed.label')}</span>
-                  <span className="strength-meter-row-value">{t(`speed.${prefs.speed}`)}</span>
-                  <IconChevronDownOutline14 className="strength-meter-row-chev" />
+                <button type="button" className="dsh-strength-meter-row" onClick={() => setPane('speed')}>
+                  <span className="dsh-strength-meter-row-label">{t('speed.label')}</span>
+                  <span className="dsh-strength-meter-row-value">{t(`speed.${prefs.speed}`)}</span>
+                  <IconChevronDownOutline14 className="dsh-strength-meter-row-chev" />
                 </button>
               )}
             </div>
-            <div className="strength-meter-hint">{t('mode.advanced.desc')}</div>
+            <div className="dsh-strength-meter-hint">{t('mode.advanced.desc')}</div>
           </>
         )}
 
@@ -239,29 +239,29 @@ export function StrengthPanel({ sessionId, directory, t }: StrengthPanelProps) {
               <>
                 {snapshot.groups.map((group) => (
                   <div key={group.id}>
-                    <div className="strength-meter-submenu-title">{group.name}</div>
+                    <div className="dsh-strength-meter-submenu-title">{group.name}</div>
                     {group.models.map((m) => {
                       const selected = current?.provider === group.id && current.model === m.id
                       return (
                         <button
                           key={m.id}
                           type="button"
-                          className="strength-meter-submenu-item"
+                          className="dsh-strength-meter-submenu-item"
                           onClick={() => chooseModel(group.id, m.id)}
                         >
-                          <span className="strength-meter-submenu-name">{m.name}</span>
-                          <span className="strength-meter-submenu-detail">{m.description ?? ''}</span>
-                          {selected && <IconCheckOutline16 className="strength-meter-submenu-check" />}
+                          <span className="dsh-strength-meter-submenu-name">{m.name}</span>
+                          <span className="dsh-strength-meter-submenu-detail">{m.description ?? ''}</span>
+                          {selected && <IconCheckOutline16 className="dsh-strength-meter-submenu-check" />}
                         </button>
                       )
                     })}
                   </div>
                 ))}
                 {snapshot.failures.map((f) => (
-                  <div key={f.id} className="strength-meter-submenu-disabled">{f.name}: {f.message}</div>
+                  <div key={f.id} className="dsh-strength-meter-submenu-disabled">{f.name}: {f.message}</div>
                 ))}
                 {snapshot.groups.length === 0 && snapshot.failures.length === 0 && (
-                  <div className="strength-meter-submenu-disabled">{t('panel.loading')}</div>
+                  <div className="dsh-strength-meter-submenu-disabled">{t('panel.loading')}</div>
                 )}
               </>
             )}
@@ -273,12 +273,12 @@ export function StrengthPanel({ sessionId, directory, t }: StrengthPanelProps) {
                     <button
                       key={choice.key}
                       type="button"
-                      className="strength-meter-submenu-item"
+                      className="dsh-strength-meter-submenu-item"
                       onClick={() => chooseEffort(choice.effort)}
                     >
-                      <span className="strength-meter-submenu-name">{choice.label}</span>
-                      {choice.description !== undefined && <span className="strength-meter-submenu-detail">{choice.description}</span>}
-                      {selected && <IconCheckOutline16 className="strength-meter-submenu-check" />}
+                      <span className="dsh-strength-meter-submenu-name">{choice.label}</span>
+                      {choice.description !== undefined && <span className="dsh-strength-meter-submenu-detail">{choice.description}</span>}
+                      {selected && <IconCheckOutline16 className="dsh-strength-meter-submenu-check" />}
                     </button>
                   )
                 })}
@@ -290,12 +290,12 @@ export function StrengthPanel({ sessionId, directory, t }: StrengthPanelProps) {
                   <button
                     key={speed}
                     type="button"
-                    className="strength-meter-submenu-item"
+                    className="dsh-strength-meter-submenu-item"
                     onClick={() => chooseSpeed(speed)}
                   >
-                    <span className="strength-meter-submenu-name">{t(`speed.${speed}`)}</span>
-                    <span className="strength-meter-submenu-detail">{t(`speed.${speed}.desc`)}</span>
-                    {prefs.speed === speed && <IconCheckOutline16 className="strength-meter-submenu-check" />}
+                    <span className="dsh-strength-meter-submenu-name">{t(`speed.${speed}`)}</span>
+                    <span className="dsh-strength-meter-submenu-detail">{t(`speed.${speed}.desc`)}</span>
+                    {prefs.speed === speed && <IconCheckOutline16 className="dsh-strength-meter-submenu-check" />}
                   </button>
                 ))}
               </>
@@ -304,17 +304,17 @@ export function StrengthPanel({ sessionId, directory, t }: StrengthPanelProps) {
         )}
       </div>
 
-      <div className="strength-meter-footer">{t('footer.hint')}</div>
+      <div className="dsh-strength-meter-footer">{t('footer.hint')}</div>
     </div>
   )
 }
 
 function Submenu({ title, onBack, children }: { title: string; onBack: () => void; children: React.ReactNode }) {
   return (
-    <div className="strength-meter-submenu" role="menu" aria-label={title}>
-      <button type="button" className="strength-meter-submenu-item" onClick={onBack}>
-        <IconChevronLeftOutline14 className="strength-meter-submenu-check" />
-        <span className="strength-meter-submenu-name">{title}</span>
+    <div className="dsh-strength-meter-submenu" role="menu" aria-label={title}>
+      <button type="button" className="dsh-strength-meter-submenu-item" onClick={onBack}>
+        <IconChevronLeftOutline14 className="dsh-strength-meter-submenu-check" />
+        <span className="dsh-strength-meter-submenu-name">{title}</span>
       </button>
       {children}
     </div>

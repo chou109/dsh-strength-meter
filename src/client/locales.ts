@@ -1,7 +1,7 @@
 /**
- * StrengthMeter dictionary — Simplified Chinese is the key-set source of truth.
+ * DshStrengthMeter dictionary — Simplified Chinese is the key-set source of truth.
  */
-export const NS = 'strength-meter'
+export const NS = 'dsh-strength-meter'
 
 /** Simplified Chinese dictionary. */
 export const zh = {
