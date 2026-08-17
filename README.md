@@ -41,12 +41,15 @@ Inspired by the Codex "⚡ strength controller" and "usage statistics" designs, 
 - **Switch modes anytime** — the `Simple | Advanced` segmented control at the top of the panel; your choice is remembered.
 - Don't want it? A master switch in Settings hides the chip entirely.
 
-**2. "Model usage" card in Settings** (Settings → Plugins → StrengthMeter)
+**2. A dedicated "Usage stats" page in Settings** (Settings → Usage stats)
 
-- Donut chart: total token consumption aggregated per model across all history;
-- Legend on the right: model name, tokens and share (%);
-- **Refresh** button (bottom-right): forces a fresh recomputation, bypassing the cache;
-- A footer with session / message / turn counts.
+- Header: **time-range switch** (Last 7 days / Last 30 days) + **Refresh** (forces a fresh recomputation, bypassing the cache);
+- Six metric cards: **tokens used / Sessions / Messages / Active days / Current streak / Top model** (with share %);
+- **Model usage** block: donut of total tokens plus per-model tokens and share (%);
+- **Activity heatmap**: a 15-week × 7-day matrix in GitHub-contribution style;
+- **Daily token trend**: a bar chart of tokens per day within the window.
+
+Settings → Plugins → StrengthMeter keeps only a compact card (name + one-line description + master switch), matching the other plugin cards.
 
 Statistics are computed from your **local persisted session logs** (`~/.dsh/sessions`) — nothing is uploaded.
 
@@ -170,7 +173,8 @@ strength-meter/
 - Entry `inject: ['slots','locale','sessions']`; slot registrations are nested inside `ctx.inject(['modelDirectories'], …)` (the per-session model directory service from `ui-model-selection`; no own catalog).
 - Registered slots:
   - `conversation.input.right` (session scope, list) → `StrengthChip`: `⚡ {sol} Sol · {label}` chip that opens the self-contained `StrengthPanel` (absolute-positioned above the chip, same interaction pattern as the platform's ModelSelect);
-  - `settings.plugin.item` (root scope) → `UsageCard`: master switch + usage donut + refresh.
+  - `settings.plugin.item` (root scope) → `UsageCard`: compact plugin card with the master switch;
+  - `settings.section` (root scope) → `StatsSection`: the full "Usage stats" page (metrics, donut, heatmap, trend).
 - State: module-level `createSnapshotStore` (`prefsStore` persisted to localStorage `strength-meter.prefs.v1`; `panelStore` tracks which session's panel is open).
 - Model/effort data all comes from the directory snapshot: `groups[].models[].reasoning.efforts` (provider-declared levels) and `current`. Strength 0–10 → `efforts[round(strength/10*(n-1))]`, submitted via `directory.select({provider, model, reasoningEffort})` (250 ms debounce).
 - Speed presets: Fast = lowest level, Balanced = omit (follow model default), Deep = highest level.

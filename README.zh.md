@@ -41,12 +41,15 @@
 - **两种模式随时切换**：面板顶部的「简单 | 高级」分段开关，选择会被记住。
 - 不想用了？设置页里有一键总开关，随时关掉芯片。
 
-**2. 设置页「模型用量」统计卡**（设置 → 插件 → StrengthMeter）
+**2. 设置页「使用统计」独立页面**（设置 → 使用统计）
 
-- 环形图：总 token 消耗 + 全部历史会话按模型汇总；
-- 右侧图例：每个模型的名字、tokens、占比（%）；
-- 右下角 **刷新** 按钮：强制重新统计（绕过缓存）；
-- 底部还带会话数 / 消息数 / 轮次数三个小指标。
+- 顶部：**时间范围切换**（最近 7 天 / 最近 30 天）+ **刷新** 按钮（强制重算，绕过缓存）；
+- 六个指标卡：**tokens 用量 / 会话数量 / 消息数量 / 活跃天数 / 当前连续天数 / 最常用模型**（含占比）；
+- **模型用量**区块：环形图（总 tokens）+ 每个模型的 tokens 与占比（%）；
+- **活跃热力图**：近 15 周 × 7 天的活动矩阵（GitHub 贡献图风格）；
+- **按天 Token 趋势**：窗口内的每日 token 柱状图。
+
+设置 → 插件 → StrengthMeter 只保留与其他插件一致的**精简开关卡**（名称 + 一句描述 + 开关）。
 
 统计来自本机 DSH 的**持久化会话日志**（`~/.dsh/sessions`），完全本地、不上传。
 
@@ -170,7 +173,8 @@ strength-meter/
 - 入口 `inject: ['slots','locale','sessions']`，并在 `ctx.inject(['modelDirectories'], …)` 内注册插槽（`ui-model-selection` 提供的按会话模型目录服务，无自有目录）。
 - 注册的插槽：
   - `conversation.input.right`（session 作用域、list 类型）→ `StrengthChip`：`⚡ {sol} Sol · {label}` 芯片，点击展开 `StrengthPanel`（自包含浮层，绝对定位在芯片上方，复用 ModelSelect 的交互模式）；
-  - `settings.plugin.item`（root 作用域）→ `UsageCard`：主开关 + 用量环形图 + 刷新。
+  - `settings.plugin.item`（root 作用域）→ `UsageCard`：与其他插件一致的精简开关卡；
+  - `settings.section`（root 作用域）→ `StatsSection`：完整「使用统计」页面（指标、环形图、热力图、趋势）。
 - 状态：模块级 `createSnapshotStore`（`prefsStore` 持久化到 localStorage `strength-meter.prefs.v1`，`panelStore` 记录哪个会话的面板开着）。
 - 模型/推理强度数据全部来自目录快照：`groups[].models[].reasoning.efforts`（provider 声明的等级）与 `current`。强度滑块 0–10 → `efforts[round(strength/10*(n-1))]`，经 `directory.select({provider, model, reasoningEffort})` 提交（250ms 防抖）。
 - 速度预设：快速 = 最低等级、平衡 = 不传（跟随模型默认）、深度 = 最高等级。
