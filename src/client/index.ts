@@ -5,9 +5,9 @@
  * - `settings.plugin.item` — the model-usage card (master toggle + per-model
  *   token stats with a Refresh button).
  *
- * The per-session ModelDirectory comes from the platform's
- * `ui-model-selection` service (`ctx.modelDirectories`), so this plugin has no
- * model catalog of its own — effort levels are whatever the provider advertises.
+ * Slot registrations live at the top of `apply` so both surfaces render even
+ * if the platform's model-directory service is late or absent; the per-session
+ * `ModelDirectory` is resolved lazily per call (never a hard dependency).
  */
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
 // Type-only: pulls the `settings.plugin.item` SlotMap merge.
@@ -16,8 +16,22 @@ import { en, NS, zh } from './locales'
 import { panelStore, smStyles } from './state'
 import { StrengthChip, type StrengthChipInjected } from './StrengthChip'
 import { UsageCard } from './UsageCard'
+import type { ModelDirectoryLike } from './model'
 
 export const inject = ['slots', 'locale', 'sessions']
+
+/** Resolve the platform's per-session model directory, best-effort. */
+function resolveDirectory(ctx: ClientContext, sessionId: string): ModelDirectoryLike | undefined {
+  try {
+    const resolver = (ctx.get?.('modelDirectories') ?? ctx.modelDirectories) as
+      | { directoryFor: (id: string) => ModelDirectoryLike }
+      | undefined
+    if (resolver === undefined) return undefined
+    return resolver.directoryFor(sessionId)
+  } catch {
+    return undefined
+  }
+}
 
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'strength-meter: dictionaries')
@@ -31,38 +45,28 @@ export function apply(ctx: ClientContext): void {
     return () => { style.remove() }
   }, 'strength-meter: styles')
 
-  // The model directory service is registered by ui-model-selection; nest the
-  // slot registrations behind its availability so the inject faces can hand
-  // the directory straight to the components.
-  ctx.inject(['modelDirectories'], (scope) => {
-    const directoryFor = (sessionId: string) => {
-      try {
-        return scope.modelDirectories.directoryFor(sessionId)
-      } catch {
-        return undefined
-      }
-    }
+  // Input-bar chip. The injected face hands the component a lazy directory
+  // resolver plus the session identity; both surfaces stay independent.
+  ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
+    name: 'conversation.input.right',
+    id: 'strength-meter',
+    order: 95,
+    locale: NS,
+    inject: (sessionId): StrengthChipInjected => ({
+      sessionId,
+      directory: sessionId === undefined ? undefined : resolveDirectory(ctx, sessionId),
+    }),
+  }, StrengthChip))
 
-    ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
-      name: 'conversation.input.right',
-      id: 'strength-meter',
-      order: 95,
-      locale: NS,
-      inject: (sessionId): StrengthChipInjected => ({
-        sessionId,
-        directory: sessionId === undefined ? undefined : directoryFor(sessionId),
-      }),
-    }, StrengthChip))
+  // Settings → Plugins: the model-usage card.
+  ctx.slots.inject('settings.plugin.item', () => ctx.slots.register({
+    name: 'settings.plugin.item',
+    id: 'strength-meter',
+    order: 5,
+    locale: NS,
+    inject: () => ({}),
+  }, UsageCard))
 
-    ctx.slots.inject('settings.plugin.item', () => ctx.slots.register({
-      name: 'settings.plugin.item',
-      id: 'strength-meter',
-      order: 5,
-      locale: NS,
-      inject: () => ({}),
-    }, UsageCard))
-
-    // Re-open nothing on session switch: a panel left open dies with its session.
-    ctx.effect(() => () => { panelStore.set({ open: false, sessionId: null }) }, 'strength-meter: panel cleanup')
-  })
+  // A panel left open dies with its session switch.
+  ctx.effect(() => () => { panelStore.set({ open: false, sessionId: null }) }, 'strength-meter: panel cleanup')
 }

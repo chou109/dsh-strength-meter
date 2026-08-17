@@ -11,15 +11,15 @@ const require = createRequire(import.meta.url)
 const { apply, inject, name } = require('../lib/index.js')
 
 assert.equal(name, 'strength-meter')
-assert.ok(Array.isArray(inject) && inject.includes('webServer'))
+assert.ok(Array.isArray(inject) && inject.includes('webServer') && inject.includes('sessions'))
 
 let route = null
-let services = new Map()
 const ctx = {
   webServer: {
     register: (r) => { route = r; return () => {} },
   },
-  get: (svc) => services.get(svc),
+  sessions: { list: () => [] }, // replaced below with the fixture
+  get: () => undefined,
   effect: (fn) => { const dispose = fn(); if (typeof dispose === 'function') dispose() },
 }
 apply(ctx)
@@ -37,7 +37,7 @@ const fakeSession = {
     { type: 'assistant/chunk', data: { turn: 0, step: 0, chunk: { type: 'usage', usage: { inputTokens: 100, outputTokens: 20 } } } },
   ],
 }
-services.set('sessions', { list: () => [fakeSession] })
+ctx.sessions = { list: () => [fakeSession] }
 
 let status = 0
 let body = ''
