@@ -90,7 +90,10 @@ export function StatsSection({ t }: StatsSectionProps) {
 
   const locale = typeof navigator !== 'undefined' ? (navigator.language ?? 'en') : 'en'
   const total = data?.total ?? 0
-  const models = data?.models ?? []
+  // Merge same-named models across providers (one row per model name, like the
+  // reference design); shares are recomputed against the merged total.
+  const models = mergeModels(data?.models ?? [])
+  const topModel = models[0] ?? null
   const byDay = data?.byDay ?? []
   const maxTokens = byDay.reduce((m, row) => Math.max(m, row.tokens), 0)
 
@@ -157,8 +160,8 @@ export function StatsSection({ t }: StatsSectionProps) {
             <Metric label={t('stats.metric.streak')} value={String(data.streak)} />
             <Metric
               label={t('stats.metric.topModel')}
-              value={data.topModel?.model ?? t('stats.unknownModel')}
-              sub={data.topModel === null ? undefined : t('stats.metric.share', { pct: String(data.topModel.pct) })}
+              value={topModel?.model ?? t('stats.unknownModel')}
+              sub={topModel === null ? undefined : t('stats.metric.share', { pct: String(topModel.pct) })}
             />
           </div>
 
@@ -281,6 +284,25 @@ function Metric({ label, value, sub }: { label: string; value: string; sub?: str
       {sub !== undefined && <span className="sm-metric-sub">{sub}</span>}
     </div>
   )
+}
+
+/** Merge same-named models across providers and recompute shares. */
+function mergeModels(list: UsageModel[]): UsageModel[] {
+  const byName = new Map<string, UsageModel>()
+  for (const m of list) {
+    const existing = byName.get(m.model)
+    if (existing === undefined) {
+      byName.set(m.model, { ...m })
+    } else {
+      existing.tokens += m.tokens
+    }
+  }
+  const merged = [...byName.values()].sort((a, b) => b.tokens - a.tokens)
+  const sum = merged.reduce((acc, m) => acc + m.tokens, 0)
+  return merged.map((m) => ({
+    ...m,
+    pct: sum > 0 ? Number(((m.tokens / sum) * 100).toFixed(1)) : 0,
+  }))
 }
 
 function donutSegments(models: UsageModel[], total: number): Array<{ color: string; frac: number; offset: number }> {

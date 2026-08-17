@@ -150,7 +150,7 @@ export const smStyles = `
 .sm-metric-label{color:var(--dsw-alias-label-caption);font-size:12px;line-height:18px}
 .sm-metric-value{color:var(--dsw-alias-label-primary);font-size:22px;font-weight:700;line-height:28px;font-variant-numeric:tabular-nums;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .sm-metric-sub{color:var(--dsw-alias-label-tertiary);font-size:12px;line-height:18px}
-.sm-heat{grid-template-columns:repeat(15,1fr);gap:3px;display:grid}
+.sm-heat{grid-template-columns:repeat(15,1fr);grid-auto-rows:14px;gap:3px;display:grid}
 .sm-heat-cell{border-radius:3px;background:var(--dsw-alias-interactive-bg-hover)}
 .sm-heat-l1{background:#bfdbfe}
 .sm-heat-l2{background:#93c5fd}
