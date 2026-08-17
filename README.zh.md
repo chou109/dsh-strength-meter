@@ -32,9 +32,7 @@
 
 **板块 1：六个指标卡**（顶部总览）
 
-> 📸 截图位：把该板块截图保存为 `docs/screenshots/metrics.png` 后自动显示：
->
-> ![指标卡](docs/screenshots/metrics.png)
+![指标卡](docs/screenshots/metrics.png)
 
 - **tokens 用量**：所选时间范围内的总 token 消耗；
 - **会话数量**：范围内活跃的会话数；
@@ -47,27 +45,21 @@
 
 **板块 2：模型用量**（按模型汇总）
 
-> 📸 截图位：`docs/screenshots/model-usage.png`：
->
-> ![模型用量](docs/screenshots/model-usage.png)
+![模型用量](docs/screenshots/model-usage.png)
 
 - **环形图**：范围内总 token 消耗；
 - 右侧图例：每个模型的名字、tokens、占比（%），同名模型跨 provider 自动合并。
 
 **板块 3：活跃热力图**
 
-> 📸 截图位：`docs/screenshots/heatmap.png`：
->
-> ![活跃热力图](docs/screenshots/heatmap.png)
+![活跃热力图](docs/screenshots/heatmap.png)
 
 - 近 **15 周 × 7 天**的活动矩阵（GitHub 贡献图风格）；
 - 颜色深浅按**当天 token 用量相对历史峰值**分档：≥75% 最深、≥50% 次之、≥25% 中等、>0 浅蓝、无活动留白（图例「较少 → 较多」）。
 
 **板块 4：按天 Token 趋势**
 
-> 📸 截图位：`docs/screenshots/trend.png`：
->
-> ![按天趋势](docs/screenshots/trend.png)
+![按天趋势](docs/screenshots/trend.png)
 
 - 所选时间范围内的每日 token 柱状图（悬停可看当天数值），X 轴自动标注日期。
 

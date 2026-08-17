@@ -32,9 +32,7 @@ The plugin adds a full **"Usage stats" page** under Settings → Usage stats, pr
 
 **Block 1 — six metric cards** (overview at the top)
 
-> 📸 Screenshot slot: save the capture as `docs/screenshots/metrics.png` and it renders below automatically.
->
-> ![Metric cards](docs/screenshots/metrics.png)
+![Metric cards](docs/screenshots/metrics2.png)
 
 - **Tokens used**: total token consumption in the selected range;
 - **Sessions**: sessions active in the range;
@@ -47,27 +45,21 @@ The header offers a **time-range switch** (Last 7 days / Last 30 days) and a **R
 
 **Block 2 — Model usage** (per-model totals)
 
-> 📸 Screenshot slot: `docs/screenshots/model-usage.png`:
->
-> ![Model usage](docs/screenshots/model-usage.png)
+![Model usage](docs/screenshots/model-usage2.png)
 
 - A **donut** of the total token consumption in the range;
 - A legend on the right: model name, tokens and share (%). Same-named models across providers are merged into one row.
 
 **Block 3 — Activity heatmap**
 
-> 📸 Screenshot slot: `docs/screenshots/heatmap.png`:
->
-> ![Activity heatmap](docs/screenshots/heatmap.png)
+![Activity heatmap](docs/screenshots/heatmap2.png)
 
 - A **15-week × 7-day** matrix in GitHub-contribution style;
 - Cell shade scales against the highest-token day in history: ≥75% darkest, ≥50% next, ≥25% mid, >0 light blue, no activity blank (legend "Less → More").
 
 **Block 4 — Daily token trend**
 
-> 📸 Screenshot slot: `docs/screenshots/trend.png`:
->
-> ![Daily trend](docs/screenshots/trend.png)
+![Daily trend](docs/screenshots/trend2.png)
 
 - A bar chart of tokens per day within the selected range (hover for the exact value), with auto-labeled date ticks.
 
