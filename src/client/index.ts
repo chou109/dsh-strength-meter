@@ -16,6 +16,7 @@ import { en, NS, zh } from './locales'
 import { panelStore, smStyles } from './state'
 import { StrengthChip, type StrengthChipInjected } from './StrengthChip'
 import { UsageCard } from './UsageCard'
+import { StatsSection } from './StatsSection'
 import type { ModelDirectoryLike } from './model'
 
 export const inject = ['slots', 'locale', 'sessions']
@@ -35,6 +36,7 @@ function resolveDirectory(ctx: ClientContext, sessionId: string): ModelDirectory
 
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'strength-meter: dictionaries')
+  const t = ctx.locale.bind(NS)
 
   ctx.effect(() => {
     const style = document.createElement('style')
@@ -58,7 +60,7 @@ export function apply(ctx: ClientContext): void {
     }),
   }, StrengthChip))
 
-  // Settings → Plugins: the model-usage card.
+  // Settings → Plugins: the compact plugin card (master toggle only).
   ctx.slots.inject('settings.plugin.item', () => ctx.slots.register({
     name: 'settings.plugin.item',
     id: 'strength-meter',
@@ -66,6 +68,17 @@ export function apply(ctx: ClientContext): void {
     locale: NS,
     inject: () => ({}),
   }, UsageCard))
+
+  // Settings → Usage stats: the full statistics page (metrics, donut,
+  // heatmap, daily trend), registered as its own navigation section.
+  ctx.slots.inject('settings.section', () => ctx.slots.register({
+    name: 'settings.section',
+    id: 'strength-meter',
+    order: 20,
+    label: () => t('nav.stats'),
+    locale: NS,
+    inject: () => ({}),
+  }, StatsSection))
 
   // A panel left open dies with its session switch.
   ctx.effect(() => () => { panelStore.set({ open: false, sessionId: null }) }, 'strength-meter: panel cleanup')

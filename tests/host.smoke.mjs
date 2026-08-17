@@ -33,8 +33,8 @@ assert.equal(typeof route.handler, 'function')
 const fakeSession = {
   id: 's1',
   events: [
-    { type: 'request/header', data: { header: { config: { provider: 'opencodego', model: 'deepseek-v4-flash' } } } },
-    { type: 'assistant/chunk', data: { turn: 0, step: 0, chunk: { type: 'usage', usage: { inputTokens: 100, outputTokens: 20 } } } },
+    { type: 'request/header', data: { header: { config: { provider: 'opencodego', model: 'deepseek-v4-flash' } } }, time: Date.now() },
+    { type: 'assistant/chunk', data: { turn: 0, step: 0, chunk: { type: 'usage', usage: { inputTokens: 100, outputTokens: 20 } } }, time: Date.now() },
   ],
 }
 ctx.sessions = { list: () => [fakeSession] }
@@ -52,5 +52,18 @@ const parsed = JSON.parse(body)
 assert.equal(parsed.total, 120)
 assert.equal(parsed.models[0].model, 'deepseek-v4-flash')
 assert.equal(parsed.sessions, 1)
+assert.equal(parsed.messages, 0)
+assert.equal(parsed.byDay.length, 1)
+assert.equal(parsed.heatmap.length, 15)
+assert.equal(parsed.topModel.model, 'deepseek-v4-flash')
+assert.equal(parsed.days, 'all')
+assert.ok(Array.isArray(parsed.debug.errors))
+
+// The windowed variant scopes the totals but keeps the heatmap full-history.
+await route.handler({ url: '/plugins/strength-meter/usage.json?force=1&days=30' }, res)
+const windowed = JSON.parse(body)
+assert.equal(windowed.days, '30')
+assert.equal(windowed.heatmap.length, 15)
+assert.equal(windowed.total, 120)
 
 console.log('[strength-meter] host smoke test passed — route registered and usage.json computed')

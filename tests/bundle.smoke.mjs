@@ -81,7 +81,10 @@ const modelDirectories = {
 }
 const ctx = {
   effect: (fn) => { const dispose = fn(); if (typeof dispose === 'function') dispose() },
-  locale: { register: (ns, dict) => { if (!dict.zh || !dict.en) throw new Error('locale dictionaries missing') } },
+  locale: {
+    register: (ns, dict) => { if (!dict.zh || !dict.en) throw new Error('locale dictionaries missing') },
+    bind: () => () => '',
+  },
   inject: (names, cb) => {
     if (!names.includes('modelDirectories')) throw new Error('expected modelDirectories injection')
     cb({ modelDirectories })
@@ -93,7 +96,7 @@ const ctx = {
 }
 exports.apply(ctx)
 
-const expected = new Set(['conversation.input.right', 'settings.plugin.item'])
+const expected = new Set(['conversation.input.right', 'settings.plugin.item', 'settings.section'])
 for (const name of expected) {
   if (!registered.includes(name)) throw new Error(`slot "${name}" was not registered (got: ${registered.join(', ')})`)
 }
