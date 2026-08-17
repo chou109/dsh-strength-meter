@@ -5,13 +5,7 @@ export const NS = 'dsh-strength-meter'
 
 /** Simplified Chinese dictionary. */
 export const zh = {
-  'usage.title': '模型用量',
-  'usage.description': '按模型统计的历史 token 消耗',
-  'usage.enable': '开启',
-  'usage.disable': '关闭',
   'usage.refresh': '刷新',
-  'usage.loading': '正在统计…',
-  'usage.error': '用量统计加载失败，请重试',
   'usage.tokens': 'tokens',
   'usage.total': '总用量',
   'usage.cached': '（缓存）',
@@ -39,13 +33,7 @@ export const zh = {
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
-  'usage.title': 'Model usage',
-  'usage.description': 'Per-model token usage across history',
-  'usage.enable': 'On',
-  'usage.disable': 'Off',
   'usage.refresh': 'Refresh',
-  'usage.loading': 'Counting…',
-  'usage.error': 'Failed to load usage stats, try again',
   'usage.tokens': 'tokens',
   'usage.total': 'Total',
   'usage.cached': '(cached)',

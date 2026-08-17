@@ -71,12 +71,6 @@ The header offers a **time-range switch** (Last 7 days / Last 30 days) and a **R
 
 - A bar chart of tokens per day within the selected range (hover for the exact value), with auto-labeled date ticks.
 
-Also, **Settings → Plugins → dsh-strength-meter** shows a compact card (name + one-line description + master switch) consistent with the other plugin cards.
-
-> 📸 Screenshot slot: `docs/screenshots/plugin-card.png`:
->
-> ![Plugin card](docs/screenshots/plugin-card.png)
-
 Statistics are computed from your **local persisted session logs** (`~/.dsh/sessions`) — nothing is uploaded.
 
 ### Manual install
@@ -89,16 +83,18 @@ Statistics are computed from your **local persisted session logs** (`~/.dsh/sess
 
 **Option A — one-command install (recommended, no npm, no build)**
 
+> In mainland China, use the Gitee mirror instead: `https://gitee.com/chill109/dsh-strength-meter` (swap the repo URL in the commands below).
+
 Windows (PowerShell):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/<you>/dsh-strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
+powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/chou109/dsh-strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
 ```
 
 macOS / Linux / WSL (bash):
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/<you>/dsh-strength-meter/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/chou109/dsh-strength-meter/main/install.sh)
 ```
 
 The installer does three things (idempotent — safe to re-run):
@@ -109,7 +105,7 @@ The installer does three things (idempotent — safe to re-run):
 
 **Option B — manual, three steps** (offline environments / to understand the wiring)
 
-1. **Get the source**: `git clone https://github.com/<you>/dsh-strength-meter.git` (or download the zip) anywhere, e.g. `~/.dsh/plugins/dsh-strength-meter`;
+1. **Get the source**: `git clone https://github.com/chou109/dsh-strength-meter.git` (or download the zip) anywhere, e.g. `~/.dsh/plugins/dsh-strength-meter`;
 2. **Link it** (the loader resolves plugins from `~/.dsh/profiles`):
    ```powershell
    # Windows (junction, no admin rights)
@@ -136,18 +132,15 @@ dsh web
 **Verify the install** (in order, after the restart):
 
 1. Settings → **Usage stats**: the navigation entry appears and the page renders (six metric cards, donut, heatmap, trend);
-2. Settings → **Plugins**: the compact `⚡ Model usage` card appears;
-3. Browser DevTools → Network: `/plugins/dsh-strength-meter/client.js` and `/plugins/dsh-strength-meter/usage.json` both return 200.
+2. Browser DevTools → Network: `/plugins/dsh-strength-meter/client.js` and `/plugins/dsh-strength-meter/usage.json` both return 200.
 
 If any check fails, see the "[If you are an AI, read this](#if-you-are-an-ai-read-this)" debugging table, or send the screenshot to the AI that deploys it for you.
 
 ### Let an AI deploy it for you
 
-Point your AI assistant at this repository and say:
+Paste this prompt to your AI assistant (Gitee mirror is faster in mainland China):
 
-> Please install the DSH plugin at `<repo-url>`, verify it registered, and check that `/plugins/dsh-strength-meter/usage.json` returns data.
-
-…or just paste the entire "[If you are an AI, read this](#if-you-are-an-ai-read-this)" section. The AI will fetch, register and verify, and tell you when a restart is required.
+> Please deploy the dsh-strength-meter plugin from https://github.com/chou109/dsh-strength-meter.git (or the Gitee mirror, faster in mainland China: https://gitee.com/chill109/dsh-strength-meter.git) to my DeepSeek Harness web profile. Follow the "If you are an AI, read this" section of the README strictly.
 
 ---
 
@@ -158,9 +151,9 @@ Point your AI assistant at this repository and say:
 **1. Get the source**
 
 ```bash
-git clone https://github.com/<you>/dsh-strength-meter.git ~/.dsh/plugins/dsh-strength-meter
+git clone https://github.com/chou109/dsh-strength-meter.git ~/.dsh/plugins/dsh-strength-meter
 # or use the installer (zip + symlink + registration in one shot)
-bash <(curl -fsSL https://raw.githubusercontent.com/<you>/dsh-strength-meter/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/chou109/dsh-strength-meter/main/install.sh)
 ```
 
 **2. Link it into the profile's node_modules** (the loader resolves plugins from `~/.dsh/profiles`)
@@ -219,10 +212,8 @@ dsh-strength-meter/
 
 **Client face (`src/client/`)**
 
-- Entry `inject: ['slots','locale','sessions']`, two slot registrations:
-  - `settings.plugin.item` (root scope) → `UsageCard`: compact plugin card with the master switch;
+- Entry `inject: ['slots','locale','sessions']`, one slot registration:
   - `settings.section` (root scope) → `StatsSection`: the full "Usage stats" page (metrics, donut, heatmap, trend), nav label from the `nav.stats` key.
-- State: module-level `createSnapshotStore` (`prefsStore` persisted to localStorage `dsh-strength-meter.prefs.v1`, master switch only).
 - Same-named models across providers are merged into one row before rendering; shares are recomputed.
 
 **Bundle contract** (mandatory, or the page boot fails)

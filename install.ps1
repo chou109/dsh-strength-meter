@@ -1,7 +1,7 @@
 # DshStrengthMeter installer (Windows) - no npm, no build, no account required.
 #
 # One command (from any directory):
-#   powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/<you>/dsh-strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
+#   powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/chou109/dsh-strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
 #
 # It does three things:
 #   1. get the source (git clone, or plain zip download when git is missing)
@@ -18,7 +18,7 @@
 # afterwards; if the plugin does not appear, restart the dsh web process.
 
 param(
-    [string]$Source = 'https://github.com/<you>/dsh-strength-meter',
+    [string]$Source = 'https://github.com/chou109/dsh-strength-meter',
     [string]$Version = 'latest',
     [string]$DshHome = $env:DSH_HOME,
     [string]$Profile = 'web'

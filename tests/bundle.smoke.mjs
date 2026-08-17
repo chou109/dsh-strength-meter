@@ -83,7 +83,7 @@ const ctx = {
 }
 exports.apply(ctx)
 
-const expected = new Set(['settings.plugin.item', 'settings.section'])
+const expected = new Set(['settings.section'])
 for (const name of expected) {
   if (!registered.includes(name)) throw new Error(`slot "${name}" was not registered (got: ${registered.join(', ')})`)
 }

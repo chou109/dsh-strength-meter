@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DshStrengthMeter installer (macOS / Linux / WSL) - no npm, no build required.
 #
-#   bash <(curl -fsSL https://raw.githubusercontent.com/<you>/dsh-strength-meter/main/install.sh)
+#   bash <(curl -fsSL https://raw.githubusercontent.com/chou109/dsh-strength-meter/main/install.sh)
 #
 # or, from a local checkout:
 #   bash install.sh --source /path/to/dsh-strength-meter
@@ -16,7 +16,7 @@
 
 set -euo pipefail
 
-SOURCE="https://github.com/<you>/dsh-strength-meter"
+SOURCE="https://github.com/chou109/dsh-strength-meter"
 VERSION="latest"
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
 PROFILE="web"

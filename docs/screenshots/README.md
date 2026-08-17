@@ -9,7 +9,6 @@ automatically. Keep the file names below so the links resolve:
 | `model-usage.png` | Block 2 — the model-usage donut with the per-model legend | README · Block 2 |
 | `heatmap.png` | Block 3 — the 15-week activity heatmap | README · Block 3 |
 | `trend.png` | Block 4 — the daily token trend bar chart | README · Block 4 |
-| `plugin-card.png` | The compact plugin card in Settings → Plugins | README · plugin card |
 
 Tips:
 
@@ -28,4 +27,3 @@ Tips:
 | `model-usage.png` | 板块 2 —— 模型用量环形图 + 模型图例 | README · 板块 2 |
 | `heatmap.png` | 板块 3 —— 15 周活跃热力图 | README · 板块 3 |
 | `trend.png` | 板块 4 —— 按天 Token 趋势柱状图 | README · 板块 4 |
-| `plugin-card.png` | 设置 → 插件 中的精简开关卡 | README · 插件卡片 |

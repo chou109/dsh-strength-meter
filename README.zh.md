@@ -71,12 +71,6 @@
 
 - 所选时间范围内的每日 token 柱状图（悬停可看当天数值），X 轴自动标注日期。
 
-另外，**设置 → 插件 → dsh-strength-meter** 有一张与其他插件一致的精简开关卡（名称 + 一句描述 + 开关）。
-
-> 📸 截图位：`docs/screenshots/plugin-card.png`：
->
-> ![插件开关卡](docs/screenshots/plugin-card.png)
-
 统计来自本机 DSH 的**持久化会话日志**（`~/.dsh/sessions`），完全本地、不上传。
 
 ### 手动部署
@@ -89,16 +83,18 @@
 
 **方式 A：一条命令安装（推荐，免编译免 npm）**
 
+> 国内网络可改用 Gitee 镜像：`https://gitee.com/chill109/dsh-strength-meter`（把下面命令里的仓库地址替换为镜像地址即可）。
+
 Windows（PowerShell）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/<you>/dsh-strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
+powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/chou109/dsh-strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
 ```
 
 macOS / Linux / WSL（bash）：
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/<you>/dsh-strength-meter/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/chou109/dsh-strength-meter/main/install.sh)
 ```
 
 安装脚本自动完成三件事（幂等，重复运行安全）：
@@ -109,7 +105,7 @@ bash <(curl -fsSL https://raw.githubusercontent.com/<you>/dsh-strength-meter/mai
 
 **方式 B：手动三步（离线环境 / 想了解原理）**
 
-1. **获取源码**：`git clone https://github.com/<you>/dsh-strength-meter.git`（或下载 zip），放到任意位置，例如 `~/.dsh/plugins/dsh-strength-meter`；
+1. **获取源码**：`git clone https://github.com/chou109/dsh-strength-meter.git`（或下载 zip），放到任意位置，例如 `~/.dsh/plugins/dsh-strength-meter`；
 2. **建立链接**（loader 的解析根是 `~/.dsh/profiles`）：
    ```powershell
    # Windows（junction，免管理员）
@@ -136,18 +132,15 @@ dsh web
 **验证安装成功**（重启后依次检查）：
 
 1. 设置 → **使用统计**：左侧导航出现「使用统计」条目，页面显示六个指标卡 + 环形图 + 热力图 + 趋势图；
-2. 设置 → **插件**：出现 `⚡ 模型用量` 精简开关卡；
-3. 浏览器 F12 → Network：`/plugins/dsh-strength-meter/client.js` 与 `/plugins/dsh-strength-meter/usage.json` 均返回 200。
+2. 浏览器 F12 → Network：`/plugins/dsh-strength-meter/client.js` 与 `/plugins/dsh-strength-meter/usage.json` 均返回 200。
 
 以上任一步没通过，先看「[如果你是 AI 请看](#如果你是-ai-请看)」的调试指南，或把截图发给帮你部署的 AI。
 
 ### 怎么让 AI 帮你部署
 
-把仓库地址丢给 AI，然后说：
+把下面这段指令直接发给你的 AI 助手（国内网络可用 Gitee 镜像）：
 
-> 帮我安装 `<repo-url>` 这个 DSH 插件，然后检查它是否注册成功、`/plugins/dsh-strength-meter/usage.json` 是否返回数据。
-
-或者直接把本文档下面的「[如果你是 AI 请看](#如果你是-ai-请看)」整段复制给它。AI 会替你完成下载、注册、校验三步，并告诉你何时需要重启。
+> 请把 https://github.com/chou109/dsh-strength-meter.git（国内更快可用 Gitee 镜像：https://gitee.com/chill109/dsh-strength-meter.git）仓库里的 dsh-strength-meter 插件部署到我的 DeepSeek Harness web profile。严格按照 README 中"如果你是 AI 请看"这一节执行。
 
 ---
 
@@ -158,9 +151,9 @@ dsh web
 **1. 获取源码（二选一）**
 
 ```bash
-git clone https://github.com/<you>/dsh-strength-meter.git ~/.dsh/plugins/dsh-strength-meter
+git clone https://github.com/chou109/dsh-strength-meter.git ~/.dsh/plugins/dsh-strength-meter
 # 或：直接复用 install 脚本（zip/软链/注册一体）
-bash <(curl -fsSL https://raw.githubusercontent.com/<you>/dsh-strength-meter/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/chou109/dsh-strength-meter/main/install.sh)
 ```
 
 **2. 链接到 profile 的 node_modules**（loader 的解析根是 `~/.dsh/profiles`）
@@ -219,10 +212,8 @@ dsh-strength-meter/
 
 **Client 面（`src/client/`）**
 
-- 入口 `inject: ['slots','locale','sessions']`，注册两个插槽：
-  - `settings.plugin.item`（root 作用域）→ `UsageCard`：与其他插件一致的精简开关卡；
+- 入口 `inject: ['slots','locale','sessions']`，注册一个插槽：
   - `settings.section`（root 作用域）→ `StatsSection`：完整「使用统计」页面（指标、环形图、热力图、趋势），label 来自 `nav.stats` 词条。
-- 状态：模块级 `createSnapshotStore`（`prefsStore` 持久化到 localStorage `dsh-strength-meter.prefs.v1`，仅保留主开关）。
 - 同名模型（跨 provider）在渲染前合并为一行，占比重算。
 
 **Bundle 契约**（必须遵守，否则页面 boot 失败）
