@@ -1,163 +1,48 @@
-# ⚡ dsh-strength-meter — Model Usage Stats for DSH Web
+# dsh-strength-meter — Model Usage Stats for DSH 0.2.x
 
-> **dsh-strength-meter**: a model token-usage statistics plugin for the DeepSeek Harness Web UI — a full "Usage stats" page in Settings (metric cards, per-model donut, activity heatmap, daily trend). All data comes from your local session logs; nothing is uploaded.
+> A local token-usage statistics section for the DeepSeek Harness Settings panel: metric cards, per-model donut, a 15-week activity heatmap, and a daily token trend. Everything is folded from your **local** session logs through the current `sessionQuery` service; nothing is uploaded.
 
-| Language | Link |
-| --- | --- |
-| English | This document |
-| 中文 | [README.zh.md](README.zh.md) |
+> 中文文档见 [README.zh.md](README.zh.md)。
 
----
+| | |
+|---|---|
+| Plugin | `dsh-strength-meter` 2.0.0 |
+| Harness | DeepSeek Harness **0.2.1-rc.2** (Desktop or `dsh web`) |
+| Layer | Host route + Settings client section |
+| License | MIT |
 
-## Table of Contents
+## What changed from 1.x
 
-- [If you are a human, read this](#if-you-are-a-human-read-this)
-  - [What this plugin does](#what-this-plugin-does)
-  - [Manual install](#manual-install)
-  - [Let an AI deploy it for you](#let-an-ai-deploy-it-for-you)
-- [If you are an AI, read this](#if-you-are-an-ai-read-this)
-  - [Deployment](#deployment)
-  - [Architecture](#architecture)
-  - [Debugging](#debugging)
-  - [Operating / extending](#operating--extending)
-- [License](#license)
+DSH 0.2 replaced the old host session seams. Version 2 keeps the same UI and
+route path but reads the corpus through today's API:
 
----
+| Concern | 1.x | 2.0.0 |
+|---|---|---|
+| Live sessions | `ctx.sessions.list()` → `session.events` | `ctx.sessions.list()` for ids; logs read through `sessionQuery` |
+| Cold sessions | `sessionPersistence.listSnapshots()` / `inspect(id)` | `sessionQuery.readSession(id)` (live-preferred, replay-validated) |
+| Cache key | persistence revision from `listSnapshots` | `sessionPersistence.list()` revision (optional; folds still work without it) |
+| Client icons | `@deepseek-ai/dsh-client-ui-primitives` | Local SVG glyph (no primitives import) |
+| Registration | `settings.section` (compatible) | `settings.section` (unchanged) |
 
-## If you are a human, read this
+The fold itself (`lib/fold.js`) is unchanged and still mirrors the durable log:
+`request/header` names the model, `assistant/message.usage` / `assistant/chunk`
+carry tokens, and user/assistant messages drive the activity calendar.
 
-### What this plugin does
+## Install
 
-The plugin adds a full **"Usage stats" page** under Settings → Usage stats, presented in the following blocks:
+### Plugin Manager (Desktop)
 
-**Block 1 — six metric cards** (overview at the top)
+Install this folder as a bundle and enable `dsh-strength-meter`.
 
-![Metric cards](docs/screenshots/metrics2.png)
-
-- **Tokens used**: total token consumption in the selected range;
-- **Sessions**: sessions active in the range;
-- **Messages**: total messages in the range;
-- **Active days**: days with any activity in the range;
-- **Current streak**: consecutive active days up to today (GitHub-style);
-- **Top model**: the model that consumed the most tokens in the range, with its share (%).
-
-The header offers a **time-range switch** (Last 7 days / Last 30 days) and a **Refresh** button (forces a fresh recomputation, bypassing the cache).
-
-**Block 2 — Model usage** (per-model totals)
-
-![Model usage](docs/screenshots/model-usage2.png)
-
-- A **donut** of the total token consumption in the range;
-- A legend on the right: model name, tokens and share (%). Same-named models across providers are merged into one row.
-
-**Block 3 — Activity heatmap**
-
-![Activity heatmap](docs/screenshots/heatmap2.png)
-
-- A **15-week × 7-day** matrix in GitHub-contribution style;
-- Cell shade scales against the highest-token day in history: ≥75% darkest, ≥50% next, ≥25% mid, >0 light blue, no activity blank (legend "Less → More").
-
-**Block 4 — Daily token trend**
-
-![Daily trend](docs/screenshots/trend2.png)
-
-- A bar chart of tokens per day within the selected range (hover for the exact value), with auto-labeled date ticks.
-
-Statistics are computed from your **local persisted session logs** (`~/.dsh/sessions`) — nothing is uploaded.
-
-### Manual install
-
-**Prerequisites** (all must hold):
-
-1. A working DSH Web (`dsh web`) reachable at `http://127.0.0.1:3080`;
-2. You can locate the DSH data dir: `%USERPROFILE%\.dsh` on Windows, `~/.dsh` elsewhere (written as `~/.dsh` below);
-3. Network access to this repository (or a local copy).
-
-**Option A — one-command install (recommended, no npm, no build)**
-
-> In mainland China, use the Gitee mirror instead: `https://gitee.com/chill109/dsh-strength-meter` (swap the repo URL in the commands below).
-
-Windows (PowerShell):
-
-```powershell
-powershell -ExecutionPolicy Bypass -Command "Invoke-WebRequest 'https://github.com/chou109/dsh-strength-meter/raw/main/install.ps1' -OutFile install.ps1; .\install.ps1"
-```
-
-macOS / Linux / WSL (bash):
+### CLI
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/chou109/dsh-strength-meter/main/install.sh)
+dsh plugin --profile <profile> add /absolute/path/to/dsh-strength-meter
 ```
 
-The installer does three things (idempotent — safe to re-run):
+### Manual
 
-1. puts the source into `~/.dsh/plugins/dsh-strength-meter` (zip download or git clone);
-2. creates a junction (Windows) / symlink (macOS·Linux) in `~/.dsh/profiles/node_modules`;
-3. registers the `dsh-strength-meter` entry in `~/.dsh/profiles/web/cordis.patch.yml`.
-
-**Option B — manual, three steps** (offline environments / to understand the wiring)
-
-1. **Get the source**: `git clone https://github.com/chou109/dsh-strength-meter.git` (or download the zip) anywhere, e.g. `~/.dsh/plugins/dsh-strength-meter`;
-2. **Link it** (the loader resolves plugins from `~/.dsh/profiles`):
-   ```powershell
-   # Windows (junction, no admin rights)
-   New-Item -ItemType Junction -Path "$env:USERPROFILE\.dsh\profiles\node_modules\dsh-strength-meter" -Target "$env:USERPROFILE\.dsh\plugins\dsh-strength-meter"
-   ```
-   ```bash
-   # macOS / Linux (symlink)
-   ln -s ~/.dsh/plugins/dsh-strength-meter ~/.dsh/profiles/node_modules/dsh-strength-meter
-   ```
-3. **Register**: append to `~/.dsh/profiles/web/cordis.patch.yml`:
-   ```yaml
-   - insert:
-       - id: dsh-strength-meter
-         name: 'dsh-strength-meter'
-   ```
-
-**Last step: restart the dsh web process** — a page refresh is not enough for a *newly added* plugin (the plugin set is snapshotted at boot; an already-open tab keeps its old boot manifest):
-
-```bash
-# Ctrl+C the running dsh web, then run it again
-dsh web
-```
-
-**Verify the install** (in order, after the restart):
-
-1. Settings → **Usage stats**: the navigation entry appears and the page renders (six metric cards, donut, heatmap, trend);
-2. Browser DevTools → Network: `/plugins/dsh-strength-meter/client.js` and `/plugins/dsh-strength-meter/usage.json` both return 200.
-
-If any check fails, see the "[If you are an AI, read this](#if-you-are-an-ai-read-this)" debugging table, or send the screenshot to the AI that deploys it for you.
-
-### Let an AI deploy it for you
-
-Paste this prompt to your AI assistant (Gitee mirror is faster in mainland China):
-
-> Please deploy the dsh-strength-meter plugin from https://github.com/chou109/dsh-strength-meter.git (or the Gitee mirror, faster in mainland China: https://gitee.com/chill109/dsh-strength-meter.git) to my DeepSeek Harness web profile. Follow the "If you are an AI, read this" section of the README strictly.
-
----
-
-## If you are an AI, read this
-
-### Deployment
-
-**1. Get the source**
-
-```bash
-git clone https://github.com/chou109/dsh-strength-meter.git ~/.dsh/plugins/dsh-strength-meter
-# or use the installer (zip + symlink + registration in one shot)
-bash <(curl -fsSL https://raw.githubusercontent.com/chou109/dsh-strength-meter/main/install.sh)
-```
-
-**2. Link it into the profile's node_modules** (the loader resolves plugins from `~/.dsh/profiles`)
-
-```bash
-# Windows (junction, no admin rights)
-New-Item -ItemType Junction -Path "$env:USERPROFILE\.dsh\profiles\node_modules\dsh-strength-meter" -Target "$env:USERPROFILE\.dsh\plugins\dsh-strength-meter"
-# macOS / Linux (symlink)
-ln -s ~/.dsh/plugins/dsh-strength-meter ~/.dsh/profiles/node_modules/dsh-strength-meter
-```
-
-**3. Register the plugin** (append to `~/.dsh/profiles/web/cordis.patch.yml`, idempotent)
+Link the package into the profile's `node_modules`, then add to `cordis.patch.yml`:
 
 ```yaml
 - insert:
@@ -165,97 +50,40 @@ ln -s ~/.dsh/plugins/dsh-strength-meter ~/.dsh/profiles/node_modules/dsh-strengt
       name: 'dsh-strength-meter'
 ```
 
-**4. Restart dsh web.** The cordis plugin set is snapshotted at startup (per client-modules: "plugin-set changes take effect on restart"); HMR only refreshes bundle *content* of already-registered plugins.
+Reload the page. No Harness file is patched.
 
-**5. Verify**
+## Use
 
-- `GET http://127.0.0.1:3080/plugins/dsh-strength-meter/client.js` → 200, body starts with `window.__ModuleLoader__.load({`;
-- `GET http://127.0.0.1:3080/plugins/dsh-strength-meter/usage.json?days=30&force=1` → JSON with `total / models[] / sessions / messages / activeDays / streak / topModel / byDay[] / heatmap[] / days`;
-- `window.__DSH_BOOT__.entries` on the page contains `{ id: "dsh-strength-meter", ... }`.
+Open **Settings → Usage stats** (the section sits after the built-in sections).
+Pick **Last 7 days** / **Last 30 days**, or press the refresh button to bypass the
+15 s response cache. The first read folds the whole corpus with a concurrency of
+4; subsequent reads reuse folds whose persistence revision is unchanged.
 
-### Architecture
+### Route
 
-One cordis plugin, two faces:
+`GET /plugins/dsh-strength-meter/usage.json?days=7|30&force=1`
 
-```
-dsh-strength-meter/
-├── lib/index.js      # Host face (Node): usage aggregation + web route
-├── lib/fold.js       # Pure fold (unit-testable): event log → per-model / per-day stats
-├── lib/client.js     # Client face (browser), pre-built, committed to the repo
-├── src/client/*.tsx  # Client sources (esbuild build, see scripts/build.mjs)
-├── scripts/build.mjs # Self-contained build: esbuild(cjs) + __ModuleLoader__ wrapper
-├── install.ps1 / install.sh
-└── tests/            # fold unit tests + host/bundle smoke tests
-```
+The payload contains `total`, `models[]`, `sessions`, `messages`, `activeDays`,
+`streak`, `topModel`, `byDay[]`, `heatmap[][]`, and a `debug` block with
+`corpus`/`folded`/`cached`/`errors`.
 
-**Host face (`lib/index.js`)**
-
-- Depends on `webServer` + `sessions` (declared in the entry `inject` list, the platform convention); registers an **exact** route `/plugins/dsh-strength-meter/usage.json` (exact routes win over client-modules' `/plugins` prefix route, so no conflict).
-- Data sources, best-effort:
-  - `ctx.sessionPersistence` (full history, optional): `listSnapshots()` returns `{ header, revision }` (the id lives on `header.id`) → cold sessions are cached by `revision`, only changed logs are re-folded;
-  - `ctx.sessions` (fallback): live sessions only.
-- Fold rules (`lib/fold.js`, aligned with token-meter semantics):
-  - `request/header` `data.header.config.{provider,model}` decides billing for subsequent samples (recorded at sample time, positionally correct);
-  - usage samples: `assistant/chunk` with `chunk.type === "usage"`, or the `usage` field of `assistant/message`; a message sample for the same `(turn, step)` **replaces** the chunk sample;
-  - sum = input + cacheRead + cacheWrite + output; aggregated per model and per day (local timezone).
-- Query params: `days=7|30` scopes totals at the **sample level** (old data never leaks into the window); `force=1` bypasses the 15 s TTL cache.
-- Metrics: tokens / sessions / messages / activeDays / streak (full history) / topModel (with share %) / byDay[] / heatmap[] (15 weeks × 7 days, shade scaled against the peak token day).
-- The payload carries a `debug` block (live/persisted counts and errors) for diagnostics.
-
-**Client face (`src/client/`)**
-
-- Entry `inject: ['slots','locale','sessions']`, one slot registration:
-  - `settings.section` (root scope) → `StatsSection`: the full "Usage stats" page (metrics, donut, heatmap, trend), nav label from the `nav.stats` key.
-- Same-named models across providers are merged into one row before rendering; shares are recomputed.
-
-**Bundle contract** (mandatory, or the page boot fails)
-
-```js
-window.__ModuleLoader__.load({ id: "dsh-strength-meter", factory: (require) => { /* CJS */ return module.exports } })
-```
-
-- The artifact must be **pre-built** (the repo ships `lib/client.js`; installs never build);
-- Externals are limited to `react`, `react/jsx-runtime` and `@deepseek-ai/*` (resolved by the ModuleLoader's seed/static/factory tables); never bundle platform code;
-- `package.json` needs `exports["./client"]` and the `dsh.client` declaration (copy from this repo's `package.json`);
-- The bundle's ModuleLoader id is read from `package.json`'s `name` by the build script, so renames cannot desync it.
-
-### Debugging
-
-| Symptom | Check |
-| --- | --- |
-| No "Usage stats" entry in Settings | Inspect `window.__DSH_BOOT__` — if `dsh-strength-meter` is absent: not restarted, or not registered in `cordis.patch.yml`. If present: look at Network for `/plugins/dsh-strength-meter/client.js` (should be 200). |
-| Page blank / all metrics zero | Read the `debug` block of `usage.json`: are `live`/`persisted` zero? What's in `errors`? If `sessions:0`, the host is probably running pre-fix code (old payloads lack the new fields). |
-| `usage.json` 404 | Host face didn't start: check the dsh log for errors around `dsh-strength-meter: usage route`; confirm `webServer`/`sessions` exist (they always do in the web profile). |
-| Heatmap fully blank | Confirm `usage.json`'s `heatmap` array is non-empty with some nonzero `level`s; hard-refresh the page (Ctrl+Shift+R) to load the new bundle. |
-| White screen after editing the bundle | Rebuilt `lib/client.js` yourself? Run `pnpm install` then `node scripts/build.mjs`, or restore the committed artifact. |
-
-**Rebuilding the client (after touching `src/client`)**
+## Verify
 
 ```bash
-cd dsh-strength-meter
-pnpm install        # first time only (renames/moves can break pnpm junctions — reinstall once)
-node scripts/build.mjs
-# writes lib/client.js (+ source map, handy for browser debugging)
+npm test
+# → fold tests, host smoke test, bundle smoke test
 ```
 
-Changing a *registered* plugin's bundle does **not** need a restart — a page refresh suffices (client-modules re-injects by content hash). If a `pnpm run dev:web` watcher is running on this machine, updates are hot. **Host-side (`lib/`) changes do require a dsh web restart.**
+Live check: open the stats section; the metric cards must show non-zero totals
+for a profile with history, and the heatmap must render 15 columns.
 
-**Tests**
+## Limits
 
-```bash
-node tests/fold.test.mjs      # fold / window / heatmap unit tests (zero deps)
-node tests/host.smoke.mjs     # route + usage.json smoke
-node tests/bundle.smoke.mjs   # bundle-contract smoke (mocks __ModuleLoader__)
-```
-
-### Operating / extending
-
-- **Copy**: `src/client/locales.ts` (Chinese is the key-set source of truth; `en` must match the key set).
-- **New stat dimensions**: extend the fold in `lib/fold.js` (event types come from the `dsh-session` log vocabulary), then render in `StatsSection`; keep the verification field list in this README in sync.
-- **Heatmap bucketing**: `levelOf` in `lib/fold.js` (currently 4 token-relative buckets against the historical peak day).
-- **New slots**: add another `ctx.slots.inject(...)` registration in `src/client/index.ts`; component props are `{ t, ...injectedFace }`.
-- **No uploads**: aggregation happens only on this machine (the Host face reads `~/.dsh/sessions`).
+- **Response cache** — 15 seconds unless `force=1`.
+- **Bounded corpus** — at most 400 sessions per request.
+- **No projection dependency** — the plugin deliberately folds raw logs instead
+  of registering a `sessionStats` projection, so it works in any composition.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT.

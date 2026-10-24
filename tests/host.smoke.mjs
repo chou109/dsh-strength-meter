@@ -1,6 +1,7 @@
 /**
- * DshStrengthMeter host-face smoke test — imports the built `lib/index.js`, drives
- * `apply` with a fake cordis context, and asserts the usage route registers.
+ * DshStrengthMeter host-face smoke test — imports the built `lib/index.js`,
+ * drives `apply` with a fake cordis context, and asserts the usage route
+ * registers and folds one session log through the 0.2.x query service.
  *
  * Run with: `node tests/host.smoke.mjs`.
  */
@@ -11,14 +12,24 @@ const require = createRequire(import.meta.url)
 const { apply, inject, name } = require('../lib/index.js')
 
 assert.equal(name, 'dsh-strength-meter')
-assert.ok(Array.isArray(inject) && inject.includes('webServer') && inject.includes('sessions'))
+assert.ok(Array.isArray(inject) && inject.includes('webServer') && inject.includes('sessionQuery'))
 
 let route = null
+const events = [
+  { type: 'request/header', data: { header: { config: { provider: 'opencodego', model: 'deepseek-v4-flash' } } }, time: Date.now() },
+  { type: 'assistant/chunk', data: { turn: 0, step: 0, chunk: { type: 'usage', usage: { inputTokens: 100, outputTokens: 20 } } }, time: Date.now() },
+]
 const ctx = {
   webServer: {
     register: (r) => { route = r; return () => {} },
   },
-  sessions: { list: () => [] }, // replaced below with the fixture
+  sessions: { list: () => [{ id: 's1' }] },
+  sessionQuery: {
+    readSession: async (id) => {
+      assert.equal(id, 's1')
+      return { session: { id }, events }
+    },
+  },
   get: () => undefined,
   effect: (fn) => { const dispose = fn(); if (typeof dispose === 'function') dispose() },
 }
@@ -28,16 +39,6 @@ assert.ok(route !== null, 'expected a webServer route registration')
 assert.equal(route.kind, 'exact')
 assert.equal(route.path, '/plugins/dsh-strength-meter/usage.json')
 assert.equal(typeof route.handler, 'function')
-
-// Drive the handler with a fake response + a fake live session log.
-const fakeSession = {
-  id: 's1',
-  events: [
-    { type: 'request/header', data: { header: { config: { provider: 'opencodego', model: 'deepseek-v4-flash' } } }, time: Date.now() },
-    { type: 'assistant/chunk', data: { turn: 0, step: 0, chunk: { type: 'usage', usage: { inputTokens: 100, outputTokens: 20 } } }, time: Date.now() },
-  ],
-}
-ctx.sessions = { list: () => [fakeSession] }
 
 let status = 0
 let body = ''

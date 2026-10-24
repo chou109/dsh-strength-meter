@@ -1,7 +1,7 @@
 {
   "name": "dsh-strength-meter",
-  "version": "1.0.0",
-  "description": "⚡ DshStrengthMeter — a reasoning-strength quick controller (simple slider + advanced model/effort/speed panel) and per-model token usage stats for the DeepSeek Harness Web UI",
+  "version": "2.0.0",
+  "description": "DshStrengthMeter — per-model token usage stats for the DeepSeek Harness 0.2.x Settings panel, folded from durable session logs.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -9,13 +9,18 @@
     "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
+  "files": [
+    "lib",
+    "cordis.patch.yml"
+  ],
   "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
-      "inject": [
-        "@deepseek-ai/dsh-client-runtime",
-        "@deepseek-ai/dsh-client-ui-primitives"
-      ]
+      "immediately": true,
+      "inject": []
     }
   },
   "scripts": {
