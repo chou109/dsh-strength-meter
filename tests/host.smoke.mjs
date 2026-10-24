@@ -25,6 +25,7 @@ const ctx = {
   },
   sessions: { list: () => [{ id: 's1' }] },
   sessionQuery: {
+    listSessions: async () => [{ header: { id: 's1', createdAt: Date.now() }, live: true, persisted: true, formatStatus: 'current' }],
     readSession: async (id) => {
       assert.equal(id, 's1')
       return { session: { id }, events }
@@ -58,7 +59,7 @@ assert.equal(parsed.byDay.length, 1)
 assert.equal(parsed.heatmap.length, 15)
 assert.equal(parsed.topModel.model, 'deepseek-v4-flash')
 assert.equal(parsed.days, 'all')
-assert.ok(Array.isArray(parsed.debug.errors))
+assert.equal(typeof parsed.debug.folded, 'number')
 
 // The windowed variant scopes the totals but keeps the heatmap full-history.
 await route.handler({ url: '/plugins/dsh-strength-meter/usage.json?force=1&days=30' }, res)
