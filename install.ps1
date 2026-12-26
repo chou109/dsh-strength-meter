@@ -31,7 +31,7 @@ if (-not $DshHome) { $DshHome = Join-Path $env:USERPROFILE '.dsh' }
 if (-not (Test-Path $DshHome)) { throw "DSH home not found: $DshHome (override with -DshHome)" }
 
 $plugin      = 'dsh-strength-meter'
-$nodeModules = Join-Path $DshHome 'profiles\node_modules'
+$nodeModules = Join-Path $DshHome "profiles\$Profile\node_modules"
 $linkPath    = Join-Path $nodeModules $plugin
 $patchFile   = Join-Path $DshHome "profiles\$Profile\cordis.patch.yml"
 # Persistent plugin location: %TEMP% can be wiped on reboot / disk cleanup,
@@ -109,7 +109,7 @@ if (Test-Path $linkPath) {
         # Delete the junction itself, never its target (-Recurse would follow it).
         [System.IO.Directory]::Delete($linkPath)
     } else {
-        Remove-Item $linkPath -Force -Recurse
+        throw "Existing package at $linkPath. Update it with the DSH plugin manager."
     }
 }
 New-Item -ItemType Junction -Path $linkPath -Target $src | Out-Null
@@ -125,15 +125,15 @@ $entryText = @'
 if (-not (Test-Path $patchFile)) {
     Set-Content -Path $patchFile -Value ($entryText + "`n") -Encoding UTF8
 } else {
-    $content = Get-Content $patchFile -Raw
+    $content = [string](Get-Content $patchFile -Raw -Encoding UTF8)
     if ($content -match '(?m)^\s*-\s+id:\s*dsh-strength-meter\s*$') {
         Write-Host '  already registered, skip.' -ForegroundColor DarkGray
     } else {
-        $base = ($content -replace '(?s)\[\s*\]\s*$', '').TrimEnd()
+        $base = ($content -replace '(?m)^\[ *\]\s*\z', '').TrimEnd()
         if ($base -eq '') { $new = $entryText + "`n" } else { $new = $base + "`n`n" + $entryText + "`n" }
         Set-Content -Path $patchFile -Value $new -Encoding UTF8
     }
 }
 
 Write-Host ''
-Write-Host 'Done. Reload the Web UI; if the chip does not appear, restart the dsh web process.' -ForegroundColor Green
+Write-Host 'Done. Reload the Web UI; if Usage stats does not appear, restart the dsh web process.' -ForegroundColor Green

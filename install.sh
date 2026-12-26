@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
 done
 
 PLUGIN="dsh-strength-meter"
-NODE_MODULES="$DSH_HOME/profiles/node_modules"
+NODE_MODULES="$DSH_HOME/profiles/$PROFILE/node_modules"
 LINK_PATH="$NODE_MODULES/$PLUGIN"
 PATCH_FILE="$DSH_HOME/profiles/$PROFILE/cordis.patch.yml"
 PLUGINS_DIR="$DSH_HOME/plugins"
@@ -75,7 +75,7 @@ esac
 echo "[2/3] Linking -> $LINK_PATH"
 mkdir -p "$NODE_MODULES"
 [ -L "$LINK_PATH" ] && rm "$LINK_PATH"
-[ -e "$LINK_PATH" ] && rm -rf "$LINK_PATH"
+[ ! -e "$LINK_PATH" ] || { echo "Existing package at $LINK_PATH. Update it with the DSH plugin manager." >&2; exit 1; }
 ln -s "$SRC" "$LINK_PATH"
 
 echo "[3/3] Registering in $PATCH_FILE"
@@ -85,7 +85,7 @@ if [ -f "$PATCH_FILE" ] && grep -qE '^[[:space:]]*-[[:space:]]+id:[[:space:]]*ds
 else
   mkdir -p "$(dirname "$PATCH_FILE")"
   if [ -f "$PATCH_FILE" ] && [ -s "$PATCH_FILE" ]; then
-    { cat "$PATCH_FILE"; echo; echo "$ENTRY"; } > "$PATCH_FILE.tmp"
+    { sed '/^\[[[:space:]]*\][[:space:]]*$/d' "$PATCH_FILE"; echo; echo "$ENTRY"; } > "$PATCH_FILE.tmp"
     mv "$PATCH_FILE.tmp" "$PATCH_FILE"
   else
     printf '%s\n' "$ENTRY" > "$PATCH_FILE"
@@ -93,4 +93,4 @@ else
 fi
 
 echo
-echo "Done. Reload the Web UI; if the chip does not appear, restart the dsh web process."
+echo "Done. Reload the Web UI; if Usage stats does not appear, restart the dsh web process."

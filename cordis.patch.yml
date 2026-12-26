@@ -1,4 +1,4 @@
-# dsh-strength-meter bundle patch (DSH 0.2.x).
+# dsh-strength-meter bundle patch (DSH 0.3.0).
 # The host half mounts the usage-stats route; the client half contributes the
 # Settings section.
 - insert:

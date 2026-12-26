@@ -1,7 +1,7 @@
 {
   "name": "dsh-strength-meter",
-  "version": "2.0.0",
-  "description": "DshStrengthMeter — per-model token usage stats for the DeepSeek Harness 0.2.x Settings panel, folded from durable session logs.",
+  "version": "3.0.0",
+  "description": "DshStrengthMeter — per-model token usage stats for the DeepSeek Harness 0.3.0 Settings panel, folded from durable session logs.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -39,5 +39,8 @@
   "devDependencies": {
     "esbuild": "^0.25.0",
     "typescript": "^5.7.0"
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
   }
 }

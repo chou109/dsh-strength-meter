@@ -1,4 +1,4 @@
-# dsh-strength-meter — Model Usage Stats for DSH 0.2.x
+# dsh-strength-meter — Model Usage Stats for DSH 0.3.0
 
 > A local token-usage statistics section for the DeepSeek Harness Settings panel: metric cards, per-model donut, a 15-week activity heatmap, and a daily token trend. Everything is folded from your **local** session logs through the current `sessionQuery` service; nothing is uploaded.
 
@@ -6,29 +6,21 @@
 
 | | |
 |---|---|
-| Plugin | `dsh-strength-meter` 2.0.0 |
-| Harness | DeepSeek Harness **0.2.1-rc.2** (Desktop or `dsh web`) |
+| Plugin | `dsh-strength-meter` 3.0.0 |
+| Harness | DeepSeek Harness **0.3.0-rc.1 – 0.3.0-rc.5** (Desktop or `dsh web`) |
 | Layer | Host route + Settings client section |
 | License | MIT |
 
-## What changed from 1.x
+## Changes in 3.0.0
 
-DSH 0.2 replaced the old host session seams. Version 2 keeps the same UI and
-route path but reads the corpus through today's API:
-
-| Concern | 1.x | 2.0.0 |
-|---|---|---|
-| Live sessions | `ctx.sessions.list()` → `session.events` | `ctx.sessions.list()` for ids; logs read through `sessionQuery` |
-| Cold sessions | `sessionPersistence.listSnapshots()` / `inspect(id)` | `sessionQuery.readSession(id)` (live-preferred, replay-validated) |
-| Cache key | persistence revision from `listSnapshots` | `sessionPersistence.list()` revision (optional; folds still work without it) |
-| Client icons | `@deepseek-ai/dsh-client-ui-primitives` | Local SVG glyph (no primitives import) |
-| Registration | `settings.section` (compatible) | `settings.section` (unchanged) |
-
-The fold itself (`lib/fold.js`) is unchanged and still mirrors the durable log:
-`request/header` names the model, `assistant/message.usage` / `assistant/chunk`
-carry tokens, and user/assistant messages drive the activity calendar.
+- Count only inputs from `user` in the user message total, excluding injected context and retries.
+- Prefer the provider's `totalTokens`, falling back to input, output and cache buckets.
+- Count each `assistant/attempt` using its last stream usage. For `assistant/message`, use final usage or the last stream sample, never both.
+- Use the reply's model with a request-header fallback. Refresh reads live sessions even when the persisted revision has yet to change.
 
 ## Install
+
+Checked DSH APIs from `0.3.0-rc.1` through `rc.5` and verified installation and loading on Web `rc.5`. Keep plugin 2.0.0 for DSH 0.2.x.
 
 ### Plugin Manager (Desktop)
 
@@ -36,13 +28,17 @@ Install this folder as a bundle and enable `dsh-strength-meter`.
 
 ### CLI
 
+Run from this checkout. Replace `web` with `desktop` for Desktop. Keep the linked folder in place. Upgrade using the original installation method to avoid duplicate registrations.
+
 ```bash
-dsh plugin --profile <profile> add /absolute/path/to/dsh-strength-meter
+dsh plugin --profile web add .
 ```
 
 ### Manual
 
 Link the package into the profile's `node_modules`, then add to `cordis.patch.yml`:
+
+If the file contains only comments and an empty array `[]`, replace the array with the block below.
 
 ```yaml
 - insert:
@@ -57,7 +53,7 @@ Reload the page. No Harness file is patched.
 Open **Settings → Usage stats** (the section sits after the built-in sections).
 Pick **Last 7 days** / **Last 30 days**, or press the refresh button to bypass the
 15 s response cache. The first read folds the whole corpus with a concurrency of
-4; subsequent reads reuse folds whose persistence revision is unchanged.
+8. Only inactive sessions with unchanged persistence revisions reuse prior results.
 
 ### Route
 
@@ -65,7 +61,7 @@ Pick **Last 7 days** / **Last 30 days**, or press the refresh button to bypass t
 
 The payload contains `total`, `models[]`, `sessions`, `messages`, `activeDays`,
 `streak`, `topModel`, `byDay[]`, `heatmap[][]`, and a `debug` block with
-`corpus`/`folded`/`cached`/`errors`.
+`corpus`/`folded`/`cached`/`failed`.
 
 ## Verify
 

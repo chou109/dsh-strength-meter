@@ -18,10 +18,10 @@ const chunkUsage = (turn, step, usage, time = NOW) => ({
 })
 const messageUsage = (turn, step, usage, time = NOW) => ({
   type: 'assistant/message',
-  data: { turn, step, usage, message: { id: `m${turn}-${step}`, role: 'assistant', source: { kind: 'model', provider: 'p', model: 'm' }, content: [] } },
+  data: { turn, step, usage, message: { id: `m${turn}-${step}`, role: 'assistant', source: { kind: 'model', provider: 'opencodego', model: 'deepseek-v4-flash' }, content: [] } },
   time,
 })
-const userMessage = (time = NOW) => ({ type: 'user/message', data: { message: { id: 'u', role: 'user', source: { kind: 'user' }, content: [] } }, time })
+const userMessage = (time = NOW) => ({ type: 'user/message', data: { id: 'u', role: 'user', source: { kind: 'user' }, content: [] }, time })
 const turnStart = (turn) => ({ type: 'turn/start', data: { turn } })
 
 // sampleTokens -----------------------------------------------------------------
@@ -29,6 +29,21 @@ assert.equal(sampleTokens({ inputTokens: 10, outputTokens: 5 }), 15)
 assert.equal(sampleTokens({ inputTokens: 10, outputTokens: 5, cacheReadTokens: 3, cacheWriteTokens: 2 }), 20)
 assert.equal(sampleTokens(null), 0)
 assert.equal(sampleTokens({ inputTokens: -1, outputTokens: 0 }), 0)
+
+// DSH 0.3 records one final usage per attempt, including retries of a step.
+{
+  const stream = [3, 12].map(totalTokens => ({ type: 'chunk', chunk: { type: 'usage', usage: { totalTokens } } }))
+  const retry = { type: 'assistant/attempt', data: { turn: 1, step: 1, stream }, time: NOW }
+  const final = messageUsage(1, 1, { totalTokens: 40, inputTokens: 20, outputTokens: 10 })
+  final.data.stream = stream
+  const r = foldSession([header('p', 'fallback'), retry, final])
+  assert.equal(r.tokens, 52)
+  assert.equal(r.byModel.get('p/fallback').tokens, 12)
+  assert.equal(r.byModel.get('opencodego/deepseek-v4-flash').tokens, 40)
+  assert.equal(r.assistantMessages, 1)
+  delete final.data.usage
+  assert.equal(foldSession([final]).tokens, 12)
+}
 
 // dayKeyOf ---------------------------------------------------------------------
 assert.equal(dayKeyOf(NOW), '2026-08-17')
@@ -39,6 +54,8 @@ assert.equal(dayKeyOf(NOW - DAY), '2026-08-16')
   const events = [
     header('opencodego', 'deepseek-v4-flash'),
     userMessage(),
+    { type: 'user/message', data: { source: { kind: 'plugin' } }, time: NOW },
+    { type: 'user/message', data: { source: { kind: 'retry' } }, time: NOW },
     turnStart(0),
     chunkUsage(0, 0, { inputTokens: 100, outputTokens: 50, cacheReadTokens: 30 }),
     messageUsage(0, 0, { inputTokens: 200, outputTokens: 80 }), // replaces the chunk sample

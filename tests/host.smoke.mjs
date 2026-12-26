@@ -1,7 +1,7 @@
 /**
  * DshStrengthMeter host-face smoke test — imports the built `lib/index.js`,
  * drives `apply` with a fake cordis context, and asserts the usage route
- * registers and folds one session log through the 0.2.x query service.
+ * registers and folds one session log through the 0.3.0 query service.
  *
  * Run with: `node tests/host.smoke.mjs`.
  */
@@ -31,7 +31,7 @@ const ctx = {
       return { session: { id }, events }
     },
   },
-  get: () => undefined,
+  get: () => ({ list: async () => [{ header: { id: 's1' }, revision: 1 }] }),
   effect: (fn) => { const dispose = fn(); if (typeof dispose === 'function') dispose() },
 }
 apply(ctx)
@@ -67,5 +67,10 @@ const windowed = JSON.parse(body)
 assert.equal(windowed.days, '30')
 assert.equal(windowed.heatmap.length, 15)
 assert.equal(windowed.total, 120)
+
+// A live session can grow before its persisted revision advances.
+events.push({ type: 'assistant/message', time: Date.now(), data: { turn: 1, step: 0, usage: { totalTokens: 8 } } })
+await route.handler({ url: '/plugins/dsh-strength-meter/usage.json?force=1' }, res)
+assert.equal(JSON.parse(body).total, 128)
 
 console.log('[dsh-strength-meter] host smoke test passed — route registered and usage.json computed')
